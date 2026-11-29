@@ -32,7 +32,8 @@ export async function POST(req: NextRequest) {
   const check = Math.max(0, Math.min(3, Number(form.get("check") ?? 0) || 0));
   const officerLine = String(form.get("officerLine") ?? "").slice(0, 400);
   const answerText = String(form.get("answerText") ?? "").slice(0, 600);
-  const laughRequested = /\blaugh/i.test(officerLine) || /\blaugh/i.test(game.checks[check] ?? "");
+  // Decided from the server-drawn (signed) check list, not from page-supplied text.
+  const laughRequested = /\blaugh/i.test(game.checks[check] ?? "");
 
   const state =
     `A comedic voice game: an officer interviews the speaker to decide whether they are human. ` +

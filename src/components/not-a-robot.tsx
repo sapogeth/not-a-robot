@@ -89,6 +89,7 @@ export function NotARobot() {
   const firstAudioRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const levelRaf = useRef(0);
+  const wrapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -205,6 +206,7 @@ export function NotARobot() {
   async function finishInterview(reason: "wrapup" | "hangup" | "timeout" | "disconnect") {
     if (endingRef.current) return;
     endingRef.current = true;
+    if (wrapTimerRef.current) clearTimeout(wrapTimerRef.current);
     track("session_ended", { reason, checksReached: (currentCheckRef.current ?? -1) + 1 });
     const conv = conversationRef.current;
     conversationRef.current = null;
@@ -346,13 +348,20 @@ export function NotARobot() {
           if (idx !== null && (currentCheckRef.current === null || idx >= currentCheckRef.current)) {
             currentCheckRef.current = idx;
             setCurrentCheck(idx);
-            checkLinesRef.current[idx] = lastAgent.text;
+            // Keep only "Check N: ..." onward; the turn may also hold the reaction to the previous check.
+            const all = [...lastAgent.text.matchAll(/check\s+(one|two|three|four|1|2|3|4)\b/gi)];
+            const at = all.length ? (all[all.length - 1].index ?? 0) : 0;
+            checkLinesRef.current[idx] = lastAgent.text.slice(at);
           }
           if (isWrapUp(lastAgent.text)) wrapUpRef.current = true;
         },
         onModeChange: (mode) => {
           const speaking = mode === "speaking";
           setOfficerSpeaking(speaking);
+          if (wrapTimerRef.current) {
+            clearTimeout(wrapTimerRef.current);
+            wrapTimerRef.current = null;
+          }
           if (speaking) {
             if (!firstAudioRef.current) {
               firstAudioRef.current = true;
@@ -361,7 +370,8 @@ export function NotARobot() {
             onAnswerEnded();
           } else {
             if (wrapUpRef.current) {
-              setTimeout(() => void finishInterview("wrapup"), 700);
+              // Wait out short pauses between the officer's closing sentences.
+              wrapTimerRef.current = setTimeout(() => void finishInterview("wrapup"), 1600);
               return;
             }
             recorderRef.current?.begin();
@@ -430,7 +440,7 @@ export function NotARobot() {
   const live = phase === "interview";
   const visibleTurns = turns.filter((t) => t.text.trim() && !isScannerEcho(t.text)).slice(-6);
   const lastTurn = visibleTurns[visibleTurns.length - 1];
-  const latestOfficer = [...visibleTurns].reverse().find((t) => t.source === "agent")?.text ?? "";
+  const latestOfficer = captionTail([...visibleTurns].reverse().find((t) => t.source === "agent")?.text ?? "");
   const latestYou = lastTurn && lastTurn.source === "user" ? lastTurn.text : "";
 
   return (
@@ -728,6 +738,18 @@ function devPreview() {
     shareToken: "preview",
   };
   return { checks, scans, turns, verdict };
+}
+
+/** Consecutive officer lines merge into one turn; the caption shows only the latest sentences. */
+function captionTail(text: string, max = 170) {
+  const sentences = text.trim().match(/[^.!?]+[.!?]*\s*/g) ?? [text];
+  let out = "";
+  for (let i = sentences.length - 1; i >= 0; i--) {
+    const next = sentences[i] + out;
+    if (next.trim().length > max && out) break;
+    out = next;
+  }
+  return out.trim();
 }
 
 function formatClock(s: number) {
