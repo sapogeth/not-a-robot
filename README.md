@@ -20,7 +20,7 @@ parallel mic capture (AudioWorklet)                                           en
 officer stops talking → clip starts
 officer starts talking → clip ends ──▶ POST /api/scan ─────────────────────▶ router: POST /v1/evaluations
                                       deterministic humanity formula         (Gemini Decision 1 on the WAV:
-◀──── signals + signed scan token ───                                         synthetic? scripted? laugh real?
+◀──── signals + signed scan token ───                                         scripted? laugh real? did it comply?
 sendChatMessage("[SCANNER] …") ═══════════════════════════════════════════▶  tone? did what was asked?)
 officer reacts to the numbers out loud
                                       POST /api/verdict ───────────────────▶ POST /v1/complete (judges answers)
