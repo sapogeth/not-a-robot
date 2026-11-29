@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Barlow_Condensed, Courier_Prime, Reenie_Beanie } from "next/font/google";
 import "./globals.css";
 
-const display = Archivo({ subsets: ["latin"], weight: ["500", "700", "900"], variable: "--font-display" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" });
+// Three voices, like a real form: printed condensed caps (the form), a typewriter (what was filled in),
+// and ballpoint handwriting (the officer's remarks).
+const cond = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-cond" });
+const typeface = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-type" });
+const pen = Reenie_Beanie({ subsets: ["latin"], weight: "400", variable: "--font-pen" });
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -21,12 +24,24 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/api/card"] },
 };
 
-export const viewport: Viewport = { themeColor: "#f3eee2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#b9b4a2", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${cond.variable} ${typeface.variable} ${pen.variable}`}>
+      <body>
+        {/* Ink effects: wobbly, speckled edges for the rubber stamp. */}
+        <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+          <filter id="ink-rough" x="-5%" y="-10%" width="110%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="warp" />
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" result="w" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="grain" />
+            <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.3" result="holes" />
+            <feComposite in="w" in2="holes" operator="in" />
+          </filter>
+        </svg>
+        {children}
+      </body>
     </html>
   );
 }

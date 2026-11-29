@@ -1,5 +1,5 @@
 // Officer Pruitt: an original flat illustration. Eyes blink; the mouth moves while he speaks.
-export function Officer({ size = 120, speaking = false, suspicious = true }: { size?: number; speaking?: boolean; suspicious?: boolean }) {
+export function Officer({ size = 120, speaking = false, suspicious = true, square = false }: { size?: number; speaking?: boolean; suspicious?: boolean; square?: boolean }) {
   return (
     <svg
       width={size}
@@ -9,8 +9,8 @@ export function Officer({ size = 120, speaking = false, suspicious = true }: { s
       role="img"
       aria-label="Officer Pruitt, illustrated"
     >
-      <circle cx="100" cy="100" r="98" className="o-bg" />
-      <g clipPath="url(#o-clip)">
+      {square ? <rect width="200" height="200" className="o-bg" /> : <circle cx="100" cy="100" r="98" className="o-bg" />}
+      <g clipPath={square ? undefined : "url(#o-clip)"}>
         {/* jacket */}
         <path d="M10 200 C10 158 50 150 100 150 C150 150 190 158 190 200 Z" className="o-jacket" />
         {/* shirt + tie */}
@@ -42,7 +42,7 @@ export function Officer({ size = 120, speaking = false, suspicious = true }: { s
         {/* mouth */}
         <ellipse cx="100" cy="134" rx="8" ry="3" className="o-mouth" />
       </g>
-      <circle cx="100" cy="100" r="98" className="o-ring" />
+      {!square && <circle cx="100" cy="100" r="98" className="o-ring" />}
       <defs>
         <clipPath id="o-clip">
           <circle cx="100" cy="100" r="98" />

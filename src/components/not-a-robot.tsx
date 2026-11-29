@@ -6,6 +6,7 @@ import { AnswerRecorder } from "@/lib/answer-recorder";
 import { readAttribution, track } from "@/lib/analytics";
 import { isLaughRequest, isWrapUp } from "@/lib/checks";
 import type { ClipSignals } from "@/lib/scoring";
+import { FormHeader } from "@/components/form-header";
 import { Officer } from "@/components/officer";
 import { Seal } from "@/components/seal";
 
@@ -447,288 +448,379 @@ export function NotARobot() {
   const latestOfficer = captionTail([...visibleTurns].reverse().find((t) => t.source === "agent")?.text ?? "");
   const latestYou = lastTurn && lastTurn.source === "user" ? lastTurn.text : "";
 
-  return (
-    <main className={`page ${phase === "landing" || phase === "connecting" || phase === "error" ? "wide" : ""}`}>
-      <header className="topbar">
-        <div className="topbar-brand">
-          <Seal size={30} />
-          <div>
-            <div className="dept">Department of Human Verification</div>
-            <div className="form-no">Form DHV-7B · Voice CAPTCHA</div>
-          </div>
-        </div>
-        {live && (
-          <div className="live-pill" aria-live="polite">
-            <span className="dot" /> LIVE · {secondsLeft !== null ? formatClock(secondsLeft) : "--:--"}
-          </div>
-        )}
-      </header>
+  const clock = secondsLeft !== null ? formatClock(secondsLeft) : "--:--";
+  const officerState = officerSpeaking ? "speaking" : scanning !== null ? "scanning your voice" : "listening";
+  const onLanding = phase === "landing" || phase === "connecting" || phase === "error";
 
-      {(phase === "landing" || phase === "connecting" || phase === "error") && (
-        <section className="landing">
-          <div className="landing-main">
-            <p className="kicker">
-              Bots now beat humans at CAPTCHAs.<sup>1</sup>
+  return (
+    <main className="desk">
+      <div className="sheet">
+        <FormHeader
+          right={
+            live ? (
+              <>
+                <span className="lbl">Status</span>
+                <span className="val live-val">
+                  <i className="dot" /> In progress
+                </span>
+              </>
+            ) : undefined
+          }
+        />
+
+        {onLanding && (
+          <section className="landing">
+            <p className="preamble">
+              <span className="lbl-inline">Preamble</span> Bots now beat humans at CAPTCHAs.<sup>1</sup>
             </p>
             <h1>
-              So the checkbox <br />
-              now <mark>interviews you.</mark>
+              SO THE CHECKBOX NOW{" "}
+              <span className="circled">
+                INTERVIEWS YOU.
+                <svg className="circle-svg" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden>
+                  <path
+                    pathLength="1"
+                    vectorEffect="non-scaling-stroke"
+                    d="M24 46 C14 20 110 8 190 10 C262 12 296 26 292 48 C288 72 200 82 120 80 C50 78 6 68 14 40 C18 26 40 18 70 14"
+                  />
+                </svg>
+              </span>
             </h1>
 
-            <div className={`captcha ${phase === "connecting" ? "is-connecting" : ""}`}>
-              <button
-                className="captcha-box"
-                onClick={begin}
-                disabled={phase === "connecting"}
-                aria-label="I'm not a robot. Starts a 90-second voice interview."
-              >
-                {phase === "connecting" ? <span className="spinner" aria-hidden /> : <span className="box" aria-hidden />}
-                <span className="captcha-label">I&apos;m not a robot</span>
-              </button>
-              <div className="captcha-side">
-                <Seal size={38} />
-                <span>DHV</span>
-                <small>Privacy · Terms</small>
+            <div className="form-grid">
+              <div className="col-a">
+                <div className="cell item">
+                  <span className="lbl">1. Subject&apos;s declaration</span>
+                  <p className="declaration">I, the undersigned, declare under penalty of further questions that I am not a robot.</p>
+                  <div className={`captcha ${phase === "connecting" ? "is-connecting" : ""}`}>
+                    <button
+                      className="captcha-box"
+                      onClick={begin}
+                      disabled={phase === "connecting"}
+                      aria-label="I'm not a robot. Starts a 90-second voice interview."
+                    >
+                      {phase === "connecting" ? <span className="spinner" aria-hidden /> : <span className="box" aria-hidden />}
+                      <span className="captcha-label">I&apos;m not a robot</span>
+                    </button>
+                    <div className="sig" aria-hidden>
+                      <span className="sig-x">x</span>
+                      <span className="sig-line" />
+                      <span className="sig-note">signature (voice)</span>
+                    </div>
+                  </div>
+                  <p className="notice">
+                    {phase === "connecting"
+                      ? "Connecting you to an examiner…"
+                      : "Notice: checking this box begins a ~90-second voice interview. Microphone required. Answers are analyzed by Speko to score the game; this site does not store recordings."}
+                  </p>
+                </div>
+
+                {error && (
+                  <div className="cell item error" role="alert">
+                    <span className="lbl">Rejected</span>
+                    {error}
+                  </div>
+                )}
+
+                <div className="cell item">
+                  <span className="lbl">2. Procedure</span>
+                  <ol className="how">
+                    <li>
+                      <b>Four checks.</b> An officer asks you to do very human things. Out loud.
+                    </li>
+                    <li>
+                      <b>Voice scan.</b> Speko&apos;s audio evaluator scores how you sound, not just what you say.
+                    </li>
+                    <li>
+                      <b>Determination.</b> 65 or above passes. No appeals. (There is an appeal button.)
+                    </li>
+                  </ol>
+                </div>
               </div>
-              <p className="fine-print">
-                {phase === "connecting"
-                  ? "Connecting you to an officer…"
-                  : "Checking this box starts a ~90-second voice interview. Microphone required. Your answers are analyzed by Speko to score the game; this site does not store recordings."}
-              </p>
-            </div>
 
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <ol className="how">
-              <li>
-                <b>4 checks.</b> An officer asks you to do very human things. Out loud.
-              </li>
-              <li>
-                <b>Your voice is scanned.</b> Speko&apos;s audio evaluator scores how you sound, not just what you say.
-              </li>
-              <li>
-                <b>You get a humanity score.</b> 65+ passes. No appeals. (There is an appeal button.)
-              </li>
-            </ol>
-          </div>
-
-          <aside className="form-panel" aria-label="Sample of the verification form">
-            <div className="form-head">
-              <span>FORM DHV-7B</span>
-              <span>VOICE VERIFICATION</span>
-            </div>
-            <div className="form-officer">
-              <Officer size={104} />
-              <div>
-                <div className="form-label">Examiner</div>
-                <div className="form-value">Officer Pruitt</div>
-                <div className="form-note">Trusts no one. Has never smiled on the clock.</div>
+              <div className="col-b">
+                <div className="cell item">
+                  <span className="lbl">3. Examiner</span>
+                  <div className="exam">
+                    <div className="photo">
+                      <Officer size={124} square />
+                    </div>
+                    <dl className="typed">
+                      <div><dt>Name</dt><dd>PRUITT, R.</dd></div>
+                      <div><dt>Badge</dt><dd>7B</dd></div>
+                      <div><dt>Disposition</dt><dd>UNCONVINCED</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div className="cell item">
+                  <span className="lbl">4. Required checks · drawn at random</span>
+                  <ul className="reqs">
+                    <li><span className="tick" /> Laugh on command</li>
+                    <li><span className="tick" /> Tell a story about your day</li>
+                    <li><span className="tick" /> Say a line with feeling</li>
+                    <li><span className="tick" /> Make an involuntary noise</li>
+                  </ul>
+                  <div className="req-foot">
+                    <span>Time allowed: 90 sec</span>
+                    <span className="pending">PENDING</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="form-label">Checks · drawn at random</div>
-            <ul className="form-checks">
-              <li><span className="tick" /> Laugh on command</li>
-              <li><span className="tick" /> Tell a story about your day</li>
-              <li><span className="tick" /> Say a line with feeling</li>
-              <li><span className="tick" /> Make an involuntary noise</li>
-            </ul>
-            <div className="form-foot">
-              <span>Time allowed: 90 sec</span>
-              <span className="form-status">PENDING</span>
-            </div>
-          </aside>
 
-          <footer className="foot">
-            <span>
-              Built on <a href="https://speko.ai" target="_blank" rel="noreferrer">Speko</a> voice agents, audio evaluation, routing and TTS.
-            </span>
-            <span>
-              <sup>1</sup> Searles et al., &ldquo;An Empirical Study &amp; Evaluation of Modern CAPTCHAs&rdquo;, UC Irvine, 2023.{" "}
-              <a href="https://arxiv.org/abs/2307.12108" target="_blank" rel="noreferrer">arXiv:2307.12108</a>
-            </span>
-            <span>A comedy game. It cannot actually tell humans from bots. Neither can CAPTCHAs, apparently.</span>
-          </footer>
-        </section>
-      )}
+            <footer className="foot">
+              <span className="copyline">COPY 1 — SUBJECT</span>
+              <span>
+                Built on <a href="https://speko.ai" target="_blank" rel="noreferrer">Speko</a> voice agents, audio evaluation, routing and TTS.
+              </span>
+              <span>
+                <sup>1</sup> Searles et al., &ldquo;An Empirical Study &amp; Evaluation of Modern CAPTCHAs&rdquo;, UC Irvine, 2023.{" "}
+                <a href="https://arxiv.org/abs/2307.12108" target="_blank" rel="noreferrer">arXiv:2307.12108</a>
+              </span>
+              <span>A comedy game. It cannot actually tell humans from bots. Neither can CAPTCHAs, apparently.</span>
+            </footer>
+          </section>
+        )}
 
-      {phase === "interview" && (
-        <section className="interview">
-          <div className="officer">
-            <div className={`badge ${officerSpeaking ? "is-speaking" : ""}`}>
-              <Officer size={84} speaking={officerSpeaking} />
+        {phase === "interview" && (
+          <section className="interview form-grid-1">
+            <div className="row r2">
+              <div className="cell">
+                <span className="lbl">Examiner</span>
+                <div className="exam-line">
+                  <div className={`photo sm ${officerSpeaking ? "is-speaking" : ""}`}>
+                    <Officer size={64} square speaking={officerSpeaking} />
+                  </div>
+                  <div className="exam-meta">
+                    <div className="val big">PRUITT, R.</div>
+                    <div className="state">{officerState}</div>
+                  </div>
+                  <Bars active={officerSpeaking} level={officerSpeaking ? 0.7 : 0.05} label="officer" />
+                </div>
+              </div>
+              <div className="cell clock-cell" aria-live="off">
+                <span className="lbl">Time remaining</span>
+                <span className="val clock">{clock}</span>
+              </div>
             </div>
-            <div className="officer-meta">
-              <div className="officer-name">Officer Pruitt</div>
-              <div className="officer-state">{officerSpeaking ? "speaking" : scanning !== null ? "scanning your voice…" : "listening"}</div>
-            </div>
-            <Bars active={officerSpeaking} level={officerSpeaking ? 0.7 : 0.05} label="officer" />
-            {latestOfficer && <p className="caption">{latestOfficer}</p>}
-            {latestYou && (
-              <p className="caption-you">
-                <b>YOU</b> {latestYou}
-              </p>
-            )}
-          </div>
 
-          <div className="meter" aria-live="polite">
-            <div className="meter-label">Humanity · voice scan</div>
-            <div className={`meter-value ${liveHumanity !== null && liveHumanity < 65 ? "is-low" : ""}`}>
-              {liveHumanity === null ? "—" : liveHumanity}
-              <span>/100</span>
-            </div>
-            <div className="meter-track">
-              <div className="meter-fill" style={{ width: `${liveHumanity ?? 0}%` }} />
-              <div className="meter-pass" style={{ left: "65%" }} title="pass line" />
-            </div>
-            {voiceScanOffline && <div className="meter-note">Voice scanner offline on this device. Answers still count.</div>}
-          </div>
-
-          {lastScan && (
-            <div className="readout" key={lastScan.check}>
-              {lastScan.laughRequested && (
-                <span className={`stamp-chip ${(lastScan.signals.laughGenuine ?? 0) < 0.5 ? "bad" : "good"}`}>
-                  Laugh {pct(lastScan.signals.laughGenuine)} genuine
-                </span>
+            <div className="cell statement">
+              <span className="lbl">Examiner&apos;s statement</span>
+              <p className="caption">{latestOfficer || "…"}</p>
+              {latestYou && (
+                <p className="caption-you">
+                  <b>SUBJECT</b> {latestYou}
+                </p>
               )}
-              <span className="stamp-chip">Tone: {lastScan.signals.tone}</span>
-              <span className={`stamp-chip ${lastScan.signals.scripted > 0.5 ? "bad" : ""}`}>Scripted {pct(lastScan.signals.scripted)}</span>
-              <span className="stamp-chip">Expressive {pct(lastScan.signals.expressiveness)}</span>
             </div>
-          )}
 
-          <ol className="checks">
-            {checks.map((c, i) => {
-              const s = scans[i];
-              const state = s ? "done" : scanning === i ? "scanning" : currentCheck === i ? "active" : currentCheck !== null && i < currentCheck ? "skipped" : "todo";
-              return (
-                <li key={i} className={`check is-${state}`}>
-                  <span className="check-no">{i + 1}</span>
-                  <span className="check-text">{c}</span>
-                  <span className="check-score">{s ? s.humanity : state === "scanning" ? "…" : ""}</span>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="transcript" aria-label="Transcript">
-            {visibleTurns.map((t, i) => (
-              <p key={`${t.source}-${t.segmentId ?? i}`} className={`line ${t.source === "agent" ? "officer-line" : "you-line"}`}>
-                <b>{t.source === "agent" ? "OFFICER" : "YOU"}</b> {t.text}
-              </p>
-            ))}
-            <div ref={transcriptEndRef} />
-          </div>
-
-          <div className="controls">
-            <div className="you-mic">
-              <span>You</span>
-              <Bars active={!muted && micLevel > 0.05} level={muted ? 0 : micLevel} label="you" />
+            <div className="cell index" aria-live="polite">
+              <span className="lbl">Humanity index · voice scan</span>
+              <div className={`index-n ${liveHumanity !== null && liveHumanity < 65 ? "is-low" : ""}`}>
+                {liveHumanity === null ? "—" : liveHumanity}
+                <small>/100</small>
+              </div>
+              <div className="ruler">
+                <div className="ruler-scale" />
+                <div className="ruler-pass" style={{ left: "65%" }}>
+                  <span>PASS 65</span>
+                </div>
+                <div className="ruler-mark" style={{ left: `${liveHumanity ?? 0}%`, opacity: liveHumanity === null ? 0 : 1 }} />
+              </div>
+              <div className="ruler-nums">
+                <span>0</span>
+                <span>25</span>
+                <span>50</span>
+                <span>75</span>
+                <span>100</span>
+              </div>
+              {voiceScanOffline && <div className="meter-note">Voice scanner offline on this device. Answers still count.</div>}
             </div>
-            <button className="btn ghost" onClick={toggleMute}>{muted ? "Unmute" : "Mute"}</button>
-            <button className="btn danger" onClick={() => void finishInterview("hangup")}>End interview</button>
-          </div>
-          {currentCheck !== null && isLaughRequest(checks[currentCheck] ?? "") && !scans[currentCheck] && (
-            <p className="hint">Tip: the scanner can tell a real laugh from a performed one.</p>
-          )}
-        </section>
-      )}
 
-      {phase === "processing" && (
-        <section className="processing" aria-live="polite">
-          <Seal size={72} spinning />
-          <h2>Processing your humanity</h2>
-          <ul>
-            <li className={processingStep >= 0 ? "on" : ""}>Finishing voice scans · Speko audio evaluation</li>
-            <li className={processingStep >= 1 ? "on" : ""}>Reviewing your answers · Speko routed LLM</li>
-            <li className={processingStep >= 2 ? "on" : ""}>Officer is dictating your verdict · Speko TTS</li>
-          </ul>
-        </section>
-      )}
+            {lastScan && (
+              <div className="row findings" key={lastScan.check}>
+                {lastScan.laughRequested && (
+                  <div className={`cell find ${(lastScan.signals.laughGenuine ?? 0) < 0.5 ? "bad" : "good"}`}>
+                    <span className="lbl">Laugh genuine</span>
+                    <span className="val">{pct(lastScan.signals.laughGenuine)}</span>
+                  </div>
+                )}
+                <div className="cell find">
+                  <span className="lbl">Tone</span>
+                  <span className="val">{lastScan.signals.tone.toUpperCase()}</span>
+                </div>
+                <div className={`cell find ${lastScan.signals.scripted > 0.5 ? "bad" : ""}`}>
+                  <span className="lbl">Scripted</span>
+                  <span className="val">{pct(lastScan.signals.scripted)}</span>
+                </div>
+                <div className="cell find">
+                  <span className="lbl">Expressive</span>
+                  <span className="val">{pct(lastScan.signals.expressiveness)}</span>
+                </div>
+              </div>
+            )}
 
-      {phase === "verdict" && verdict && (
-        <section className="verdict">
-          <div className={`stamp ${verdict.passed ? "pass" : "fail"}`}>{verdict.passed ? "Verified human" : "Bot suspected"}</div>
-          <div className="score">
-            <span className="score-n">{verdict.score}%</span>
-            <span className="score-unit">human</span>
-          </div>
-          <div className="class-label">Classification: {verdict.label}</div>
-          <blockquote className="note">
-            <Officer size={56} suspicious={!verdict.passed} />
-            <div>
-              <span>Officer&apos;s note</span>
-              {verdict.line}
-            </div>
-          </blockquote>
-          {verdict.quote && (
-            <p className="quote">
-              Most human moment: <q>{verdict.quote}</q>
-            </p>
-          )}
-          {verdict.audio && (
-            <button
-              className="btn ghost"
-              onClick={() => {
-                const a = audioRef.current ?? new Audio(verdict.audio!);
-                audioRef.current = a;
-                a.currentTime = 0;
-                void a.play();
-                track("verdict_audio_played", { auto: false });
-              }}
-            >
-              ▶ Hear the officer read it
-            </button>
-          )}
-          <div className="share">
-            <button className="btn primary" onClick={() => share("x")}>Share on X</button>
-            <button className="btn primary" onClick={() => share("linkedin")}>Share on LinkedIn</button>
-            <button className="btn ghost" onClick={() => share(typeof navigator !== "undefined" && "share" in navigator ? "native" : "copy")}>
-              {copied ? "Copied" : "Copy link"}
-            </button>
-          </div>
-          <table className="receipt">
-            <caption>How your score was calculated</caption>
-            <tbody>
-              {verdict.perCheck.map((c) => (
-                <tr key={c.n}>
-                  <th scope="row">
-                    {c.n}. {c.text.length > 54 ? `${c.text.slice(0, 52)}…` : c.text}
-                  </th>
-                  <td>{c.score ?? "—"}</td>
-                </tr>
+            <ol className="checks">
+              {checks.map((c, i) => {
+                const sc = scans[i];
+                const state = sc ? "done" : scanning === i ? "scanning" : currentCheck === i ? "active" : currentCheck !== null && i < currentCheck ? "skipped" : "todo";
+                return (
+                  <li key={i} className={`check cell is-${state}`}>
+                    <span className="cbox" aria-hidden>
+                      {state === "done" && (
+                        <svg viewBox="0 0 24 24">
+                          <path pathLength="1" d="M4 5 L20 19 M19 4 L5 20" />
+                        </svg>
+                      )}
+                      {state === "scanning" && <i />}
+                    </span>
+                    <span className="check-text">
+                      <b>{i + 1}.</b> {c}
+                    </span>
+                    <span className="check-score">{sc ? sc.humanity : ""}</span>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="transcript" aria-label="Transcript">
+              {visibleTurns.map((t, i) => (
+                <p key={`${t.source}-${t.segmentId ?? i}`} className={`line ${t.source === "agent" ? "officer-line" : "you-line"}`}>
+                  <b>{t.source === "agent" ? "OFFICER" : "SUBJECT"}</b> {t.text}
+                </p>
               ))}
-              <tr className="sub">
-                <th scope="row">Voice (average of scanned checks)</th>
-                <td>{verdict.breakdown.voice ?? "—"}</td>
-              </tr>
-              <tr className="sub">
-                <th scope="row">Answers (content review)</th>
-                <td>{verdict.breakdown.content ?? "—"}</td>
-              </tr>
-              <tr className="total">
-                <th scope="row">Final: 60% voice + 40% answers</th>
-                <td>{verdict.score}</td>
-              </tr>
-            </tbody>
-          </table>
-          <button
-            className="link"
-            onClick={() => {
-              track("retake_clicked", { passed: verdict.passed });
-              resetState();
-              setPhase("landing");
-            }}
-          >
-            File an appeal (take it again)
-          </button>
-          <p className="disclaimer">Accents, speech differences, shyness and bad microphones all change these numbers. They say nothing about you.</p>
-          <p className="disclaimer">A parody. The humanity score is a fictional entertainment score from Speko audio evaluations and an LLM. It does not detect AI or prove anyone is human.</p>
-        </section>
-      )}
+              <div ref={transcriptEndRef} />
+            </div>
+
+            <div className="controls">
+              <div className="you-mic">
+                <span>Subject</span>
+                <Bars active={!muted && micLevel > 0.05} level={muted ? 0 : micLevel} label="you" />
+              </div>
+              <button className="btn" onClick={toggleMute}>{muted ? "Unmute" : "Mute"}</button>
+              <button className="btn danger" onClick={() => void finishInterview("hangup")}>End interview</button>
+            </div>
+            {currentCheck !== null && isLaughRequest(checks[currentCheck] ?? "") && !scans[currentCheck] && (
+              <p className="hint">Note: the scanner can tell a real laugh from a performed one.</p>
+            )}
+          </section>
+        )}
+
+        {phase === "processing" && (
+          <section className="processing" aria-live="polite">
+            <div className="cell proc-cell">
+              <span className="lbl">Filing</span>
+              <div className="proc-head">
+                <Seal size={64} spinning />
+                <h2>Processing your humanity</h2>
+              </div>
+              <ul>
+                <li className={processingStep >= 0 ? "on" : ""}>Finishing voice scans · Speko audio evaluation</li>
+                <li className={processingStep >= 1 ? "on" : ""}>Reviewing your answers · Speko routed LLM</li>
+                <li className={processingStep >= 2 ? "on" : ""}>Examiner dictating determination · Speko TTS</li>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {phase === "verdict" && verdict && (
+          <section className="verdict">
+            <div className="row r2 v-top">
+              <div className="cell determination">
+                <span className="lbl">5. Determination</span>
+                <div className={`stamp ${verdict.passed ? "pass" : "fail"}`}>{verdict.passed ? "Verified human" : "Bot suspected"}</div>
+                <div className="class-label">Classification: {verdict.label}</div>
+              </div>
+              <div className="cell index-cell">
+                <span className="lbl">6. Humanity index</span>
+                <div className="index-n big">
+                  {verdict.score}
+                  <small>%</small>
+                </div>
+              </div>
+            </div>
+
+            <div className="cell remarks">
+              <span className="lbl">7. Examiner&apos;s remarks</span>
+              <div className="note">
+                <div className="photo sm">
+                  <Officer size={64} square suspicious={!verdict.passed} />
+                </div>
+                <p className="pen">{verdict.line}</p>
+              </div>
+              {verdict.quote && (
+                <p className="quote">
+                  Most human moment on file: <q>{verdict.quote}</q>
+                </p>
+              )}
+            </div>
+
+            <div className="actions">
+              <button className="btn primary" onClick={() => share("x")}>Share on X</button>
+              <button className="btn primary" onClick={() => share("linkedin")}>Share on LinkedIn</button>
+              <button className="btn" onClick={() => share(typeof navigator !== "undefined" && "share" in navigator ? "native" : "copy")}>
+                {copied ? "Copied" : "Copy link"}
+              </button>
+              {verdict.audio && (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    const a = audioRef.current ?? new Audio(verdict.audio!);
+                    audioRef.current = a;
+                    a.currentTime = 0;
+                    void a.play();
+                    track("verdict_audio_played", { auto: false });
+                  }}
+                >
+                  ▶ Hear it read aloud
+                </button>
+              )}
+            </div>
+
+            <table className="receipt">
+              <caption>8. How the index was calculated</caption>
+              <tbody>
+                {verdict.perCheck.map((c) => (
+                  <tr key={c.n}>
+                    <th scope="row">
+                      {c.n}. {c.text.length > 54 ? `${c.text.slice(0, 52)}…` : c.text}
+                    </th>
+                    <td>{c.score ?? "—"}</td>
+                  </tr>
+                ))}
+                <tr className="sub">
+                  <th scope="row">Voice (average of scanned checks)</th>
+                  <td>{verdict.breakdown.voice ?? "—"}</td>
+                </tr>
+                <tr className="sub">
+                  <th scope="row">Answers (content review)</th>
+                  <td>{verdict.breakdown.content ?? "—"}</td>
+                </tr>
+                <tr className="total">
+                  <th scope="row">Final: 60% voice + 40% answers</th>
+                  <td>{verdict.score}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="verdict-foot">
+              <button
+                className="appeal"
+                onClick={() => {
+                  track("retake_clicked", { passed: verdict.passed });
+                  resetState();
+                  setPhase("landing");
+                }}
+              >
+                File an appeal (take it again)
+              </button>
+              <p className="disclaimer">Accents, speech differences, shyness and bad microphones all change these numbers. They say nothing about you.</p>
+              <p className="disclaimer">A parody. The humanity index is a fictional entertainment score from Speko audio evaluations and an LLM. It does not detect AI or prove anyone is human.</p>
+              <p className="copyline">COPY 1 — SUBJECT</p>
+            </div>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

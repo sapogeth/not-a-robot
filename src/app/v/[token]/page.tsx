@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Seal } from "@/components/seal";
+import { FormHeader } from "@/components/form-header";
+import { Officer } from "@/components/officer";
 import { ShareView } from "@/components/share-view";
 import { loadShare, type SharedResult } from "@/lib/server/share";
 
@@ -30,44 +31,49 @@ export default async function SharePage({ params }: Props) {
   const s = await load(token);
   if (!s) notFound();
   return (
-    <main className="page">
-      <header className="topbar">
-        <div className="topbar-brand">
-          <Seal size={30} />
-          <div>
-            <div className="dept">Department of Human Verification</div>
-            <div className="form-no">Form DHV-7B · Case file</div>
+    <main className="desk">
+      <div className="sheet">
+        <FormHeader sub="Case file" />
+        <ShareView score={s.score} passed={s.passed} />
+        <section className="verdict">
+          <div className="row r2 v-top">
+            <div className="cell determination">
+              <span className="lbl">5. Determination</span>
+              <div className={`stamp ${s.passed ? "pass" : "fail"}`}>{s.passed ? "Verified human" : "Bot suspected"}</div>
+              <div className="class-label">Classification: {s.label}</div>
+            </div>
+            <div className="cell index-cell">
+              <span className="lbl">6. Humanity index</span>
+              <div className="index-n big">
+                {s.score}
+                <small>%</small>
+              </div>
+            </div>
           </div>
+          <div className="cell remarks">
+            <span className="lbl">7. Examiner&apos;s remarks</span>
+            <div className="note">
+              <div className="photo sm">
+                <Officer size={64} square suspicious={!s.passed} />
+              </div>
+              <p className="pen">{s.line}</p>
+            </div>
+            {s.quote && (
+              <p className="quote">
+                Most human moment on file: <q>{s.quote}</q>
+              </p>
+            )}
+          </div>
+          <div className="actions">
+            <Link className="btn primary cta" href="/?utm_source=share_page&utm_medium=referral">
+              Think you&apos;re more human? Take the test →
+            </Link>
+          </div>
+        </section>
+        <div className="share-page">
+          <p className="copyline">COPY 2 — RECIPIENT</p>
         </div>
-      </header>
-      {s ? (
-        <section className="share-page">
-          <ShareView score={s.score} passed={s.passed} />
-          <div className={`stamp ${s.passed ? "pass" : "fail"}`}>{s.passed ? "Verified human" : "Bot suspected"}</div>
-          <div className="score">
-            <span className="score-n">{s.score}%</span>
-            <span className="score-unit">human</span>
-          </div>
-          <div className="class-label">Classification: {s.label}</div>
-          <blockquote className="note">
-            <span>Officer&apos;s note</span>
-            {s.line}
-          </blockquote>
-          {s.quote && (
-            <p className="quote">
-              Most human moment: <q>{s.quote}</q>
-            </p>
-          )}
-          <Link className="btn primary cta" href="/?utm_source=share_page&utm_medium=referral">
-            Think you&apos;re more human? Take the test →
-          </Link>
-        </section>
-      ) : (
-        <section className="share-page">
-          <h1>This case file is invalid or was tampered with.</h1>
-          <Link className="btn primary cta" href="/">Take the test yourself →</Link>
-        </section>
-      )}
+      </div>
     </main>
   );
 }

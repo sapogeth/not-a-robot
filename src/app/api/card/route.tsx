@@ -9,46 +9,53 @@ export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("t");
   const valid = token ? await loadShare(token) : null;
 
-  const paper = "#f3eee2";
-  const ink = "#1c1a16";
-  const color = valid ? (valid.passed ? "#17723a" : "#c4122f") : "#1f3a8a";
+  const paper = "#f4f1e5";
+  const ink = "#16140f";
+  const blue = "#2c4a78";
+  const color = valid ? (valid.passed ? "#1d6a42" : "#b0282a") : blue;
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: paper, color: ink, padding: "56px 64px", fontFamily: "sans-serif" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `4px solid ${ink}`, paddingBottom: 18 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 2 }}>DEPARTMENT OF HUMAN VERIFICATION</div>
-          <div style={{ fontSize: 22, color: "#7b7566" }}>FORM DHV-7B</div>
-        </div>
-        {valid ? (
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-              <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color, border: `8px solid ${color}`, borderRadius: 14, padding: "8px 24px", transform: "rotate(-5deg)" }}>
-                {valid.passed ? "VERIFIED HUMAN" : "BOT SUSPECTED"}
-              </div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1 }}>{`${valid.score}%`}</div>
-                <div style={{ fontSize: 34, color: "#4a463d" }}>human</div>
-              </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#b9b4a2", padding: 34 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, background: paper, border: "2px solid #8d8775", padding: "0 0 0 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "stretch", borderBottom: `4px solid ${ink}` }}>
+            <div style={{ display: "flex", flexDirection: "column", padding: "20px 32px" }}>
+              <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: 1.5, color: ink }}>DEPARTMENT OF HUMAN VERIFICATION</div>
+              <div style={{ fontSize: 18, letterSpacing: 4, color: blue, marginTop: 4 }}>VOICE CAPTCHA</div>
             </div>
-            <div style={{ display: "flex", fontSize: 26, letterSpacing: 2, color: "#4a463d" }}>{`CLASSIFICATION: ${valid.label.toUpperCase()}`}</div>
-            <div style={{ display: "flex", fontSize: 34, lineHeight: 1.3, background: "#fffdf7", border: `3px solid ${ink}`, borderRadius: 12, padding: "18px 24px" }}>
-              {`“${valid.line}”`}
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "10px 22px", borderLeft: `2px solid ${ink}` }}>
+              <div style={{ fontSize: 13, letterSpacing: 2, color: blue }}>FORM NO.</div>
+              <div style={{ fontSize: 28, fontWeight: 700, color: ink }}>DHV-7B</div>
             </div>
           </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 26 }}>
-            <div style={{ fontSize: 30, color: "#4a463d" }}>Bots now beat humans at CAPTCHAs. So the checkbox now interviews you.</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 28, background: "#fffdf7", border: `4px solid ${ink}`, borderRadius: 16, padding: "28px 34px", width: 760, boxShadow: `12px 12px 0 ${ink}` }}>
-              <div style={{ width: 70, height: 70, border: "5px solid #4a463d", borderRadius: 8, background: "#fff" }} />
-              <div style={{ fontSize: 56, fontWeight: 800 }}>I&apos;m not a robot</div>
+          {valid ? (
+            <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", padding: "0 40px", gap: 22 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", fontSize: 76, fontWeight: 800, color, border: `9px solid ${color}`, padding: "4px 26px", transform: "rotate(-5deg)", letterSpacing: 2 }}>
+                  {valid.passed ? "VERIFIED HUMAN" : "BOT SUSPECTED"}
+                </div>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                  <div style={{ fontSize: 150, fontWeight: 700, lineHeight: 1, color: ink }}>{`${valid.score}%`}</div>
+                </div>
+              </div>
+              <div style={{ display: "flex", fontSize: 22, letterSpacing: 3, color: blue }}>{`CLASSIFICATION: ${valid.label.toUpperCase()}`}</div>
+              <div style={{ display: "flex", fontSize: 36, lineHeight: 1.25, color: "#1b3ec2", borderTop: `2px solid ${ink}`, paddingTop: 14, fontStyle: "italic" }}>
+                {`“${valid.line}”`}
+              </div>
             </div>
-            <div style={{ fontSize: 28 }}>90-second voice interview · 4 checks · can you pass?</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", padding: "0 40px", gap: 26 }}>
+              <div style={{ fontSize: 86, fontWeight: 800, lineHeight: 0.95, color: ink }}>SO THE CHECKBOX NOW INTERVIEWS YOU.</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 22, background: "#fff", border: `4px solid ${ink}`, padding: "14px 26px 14px 18px", width: 520 }}>
+                <div style={{ width: 54, height: 54, border: `4px solid ${ink}`, background: "#fff" }} />
+                <div style={{ fontSize: 46, fontWeight: 800, color: ink }}>I&apos;M NOT A ROBOT</div>
+              </div>
+            </div>
+          )}
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, color: blue, letterSpacing: 3, padding: "10px 32px", borderTop: `1px solid ${ink}` }}>
+            <div>COPY 1 — SUBJECT</div>
+            <div>BUILT ON SPEKO</div>
           </div>
-        )}
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#7b7566" }}>
-          <div>Take the voice CAPTCHA</div>
-          <div>Built on Speko</div>
         </div>
       </div>
     ),
