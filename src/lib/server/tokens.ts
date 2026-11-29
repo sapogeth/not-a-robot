@@ -51,7 +51,6 @@ export type ScanToken = {
   humanity: number;
   laugh: boolean;
   signals: {
-    synthetic: number;
     scripted: number;
     expressiveness: number;
     complied: number;

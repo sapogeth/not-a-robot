@@ -153,6 +153,10 @@ export async function POST(req: NextRequest) {
   }
 
   const laughScan = scanList.find((s) => s.laugh);
+  const perCheck = game.checks.map((text, i) => {
+    const sc = scanList.find((x) => x.check === i);
+    return { n: i + 1, text, score: sc ? sc.humanity : null, laugh: !!sc?.laugh };
+  });
   console.log(
     JSON.stringify({ evt: "verdict", gid: game.gid, sid: game.sid, score, passed, audioScore, contentScore, scans: scanList.length, llm }),
   );
@@ -173,6 +177,7 @@ export async function POST(req: NextRequest) {
       aiSpeak: judge?.ai_speak ?? null,
       checksScanned: scanList.length,
     },
+    perCheck,
     audio,
     shareToken: sign(share),
   });

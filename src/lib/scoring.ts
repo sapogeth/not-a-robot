@@ -49,11 +49,6 @@ export const TONE_OPTIONS: Record<string, string | null> = {
 /** The question set sent with every clip (one request, billed once per clip). */
 export function buildEvalQuestions() {
   return {
-    synthetic: {
-      type: "noul",
-      instructions:
-        "Does this voice sound synthetic: AI-generated, text-to-speech or a voice clone, rather than a live human talking into a microphone?",
-    },
     scripted: {
       type: "noul",
       instructions:
@@ -88,7 +83,6 @@ export function buildEvalQuestions() {
 }
 
 export type ClipSignals = {
-  synthetic: number; // P(synthetic voice)
   scripted: number; // P(reading / rehearsed)
   hesitation: number; // P(natural disfluency)
   complied: number; // P(did what the officer asked)
@@ -124,7 +118,6 @@ export function extractSignals(answers: EvalAnswers): ClipSignals {
     toneAnswer && toneAnswer.type === "choice" ? clamp01(toneAnswer.probabilities[tone] ?? 0) : 0;
 
   return {
-    synthetic: noul("synthetic"),
     scripted: noul("scripted"),
     hesitation: noul("hesitation"),
     complied: noul("complied"),
@@ -137,17 +130,15 @@ export function extractSignals(answers: EvalAnswers): ClipSignals {
 }
 
 /**
- * Humanity of one answer, 0..100. Weights are deliberately strict: a live
- * human voice is necessary but not sufficient. You also have to sound
- * spontaneous, expressive and actually do the thing you were asked.
+ * Entertainment score for one answer, 0..100. It rates delivery (spontaneous,
+ * expressive, did the thing asked), not whether anyone is actually human.
  */
 export function clipHumanity(s: ClipSignals, laughRequested: boolean): number {
   const parts: Array<[number, number]> = [
-    [1 - s.synthetic, 0.22],
-    [1 - s.scripted, 0.2],
-    [s.expressiveness, 0.24],
-    [s.complied, 0.2],
-    [s.hesitation, 0.14],
+    [1 - s.scripted, 0.26],
+    [s.expressiveness, 0.28],
+    [s.complied, 0.26],
+    [s.hesitation, 0.2],
   ];
   if (laughRequested) {
     // On the laugh test, the authenticity of the laugh dominates.
@@ -170,17 +161,16 @@ export function scannerReport(s: ClipSignals, laughRequested: boolean, humanity:
   bits.push(`emotional tone: ${s.tone} (${pct(s.toneConfidence)})`);
   bits.push(`expressiveness ${pct(s.expressiveness)}`);
   bits.push(`sounds scripted ${pct(s.scripted)}`);
-  bits.push(`synthetic-voice likelihood ${pct(s.synthetic)}`);
   bits.push(`did what was asked ${pct(s.complied)}`);
   return `[SCANNER] Answer humanity ${humanity}/100. ${bits.join("; ")}.`;
 }
 
+// Intentionally fictional classifications.
 export const VERDICT_CLASSES = [
-  { id: "certified-human", label: "Certified Human", min: 80 },
-  { id: "probably-human", label: "Probably Human", min: 65 },
-  { id: "suspiciously-polished", label: "Suspiciously Polished", min: 50 },
-  { id: "customer-service-bot", label: "Customer Service Bot", min: 35 },
-  { id: "npc", label: "Background NPC", min: 0 },
+  { id: "suspiciously-human", label: "Suspiciously Human", min: 85 },
+  { id: "human-pending-review", label: "Human, Pending Review", min: 65 },
+  { id: "humanity-questionable", label: "Humanity Questionable", min: 40 },
+  { id: "please-explain", label: "Please Explain Yourself", min: 0 },
 ] as const;
 
 export const PASS_THRESHOLD = 65;

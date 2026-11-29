@@ -67,7 +67,7 @@ Target: **Wed Dec 2, 2026**, X first at about 9:30am ET (14:30 UTC), LinkedIn ab
 > Take the test (mic on, 90 sec): {url}?utm_source=x&utm_medium=social&utm_campaign=launch
 
 **Reply 2 (how it works, for builders):**
-> How it works: a Speko voice agent runs the interview. After each answer, the clip goes to Speko's audio evaluator, which returns calibrated probabilities (synthetic? scripted? laugh real? did you actually sound furious?). The officer gets those numbers mid-call and reads them back. Code: {github_url}
+> How it works: a Speko voice agent runs the interview. After each answer, the clip goes to Speko's audio evaluator, which returns calibrated probabilities (scripted? is the laugh real? did you actually sound furious?). The officer gets those numbers mid-call and reads them back. Code: {github_url}
 
 **Reply 3 (participation):**
 > Post your score and your officer's note below. I'll reply to every case file.

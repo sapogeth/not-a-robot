@@ -47,7 +47,7 @@ share /v/<token>  ───────────────────▶ O
 
 ### Scoring (no model invents the number)
 
-Each answer is sent to Speko's audio evaluator with seven typed questions (`lib/scoring.ts`). The humanity of one answer is a fixed weighted formula over the returned probabilities: not synthetic (22%), not scripted (20%), expressiveness (24%), did what was asked (20%), natural hesitation (14%). On the laugh check, laugh authenticity adds a dominant 60% weight. The final score is `0.6 × voice + 0.4 × answers`, where *answers* comes from the LLM's 0–100 ratings. 65+ passes.
+Each answer is sent to Speko's audio evaluator with seven typed questions (`lib/scoring.ts`). The humanity of one answer is a fixed weighted formula over the returned probabilities: not scripted (26%), expressiveness (28%), did what was asked (26%), natural hesitation (20%). On the laugh check, laugh authenticity adds a dominant 60% weight. The final score is `0.6 × voice + 0.4 × answers`, where *answers* comes from the LLM's 0–100 ratings. 65+ passes.
 
 Every scan result is HMAC-signed by the server, and the verdict endpoint only counts signed scans for that game. Share links carry a signed result, so case files can't be edited.
 

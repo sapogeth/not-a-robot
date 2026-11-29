@@ -58,7 +58,6 @@ export async function POST(req: NextRequest) {
       humanity,
       laugh: laughRequested,
       signals: {
-        synthetic: signals.synthetic,
         scripted: signals.scripted,
         expressiveness: signals.expressiveness,
         complied: signals.complied,

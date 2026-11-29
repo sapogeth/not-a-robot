@@ -36,6 +36,7 @@ type Verdict = {
     aiSpeak: number | null;
     checksScanned: number;
   };
+  perCheck: Array<{ n: number; text: string; score: number | null; laugh: boolean }>;
   audio: string | null;
   shareToken: string;
 };
@@ -505,7 +506,7 @@ export function NotARobot() {
               <b>Your voice is scanned.</b> Speko&apos;s audio evaluator scores how you sound, not just what you say.
             </li>
             <li>
-              <b>You get a humanity score.</b> Pass with 65+. No appeals. (There is an appeal button.)
+              <b>You get a humanity score.</b> 65+ passes. No appeals. (There is an appeal button.)
             </li>
           </ol>
 
@@ -564,7 +565,6 @@ export function NotARobot() {
               <span className="stamp-chip">Tone: {lastScan.signals.tone}</span>
               <span className={`stamp-chip ${lastScan.signals.scripted > 0.5 ? "bad" : ""}`}>Scripted {pct(lastScan.signals.scripted)}</span>
               <span className="stamp-chip">Expressive {pct(lastScan.signals.expressiveness)}</span>
-              <span className={`stamp-chip ${lastScan.signals.synthetic > 0.5 ? "bad" : ""}`}>Synthetic {pct(lastScan.signals.synthetic)}</span>
             </div>
           )}
 
@@ -634,24 +634,31 @@ export function NotARobot() {
               Most human moment: <q>{verdict.quote}</q>
             </p>
           )}
-          <dl className="breakdown">
-            <div>
-              <dt>Voice</dt>
-              <dd>{verdict.breakdown.voice ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Answers</dt>
-              <dd>{verdict.breakdown.content ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Laugh genuine</dt>
-              <dd>{pct(verdict.breakdown.laughAuthenticity)}</dd>
-            </div>
-            <div>
-              <dt>Sounded scripted</dt>
-              <dd>{pct(verdict.breakdown.scripted)}</dd>
-            </div>
-          </dl>
+          <table className="receipt">
+            <caption>How your score was calculated</caption>
+            <tbody>
+              {verdict.perCheck.map((c) => (
+                <tr key={c.n}>
+                  <th scope="row">
+                    {c.n}. {c.text.length > 54 ? `${c.text.slice(0, 52)}…` : c.text}
+                  </th>
+                  <td>{c.score ?? "—"}</td>
+                </tr>
+              ))}
+              <tr className="sub">
+                <th scope="row">Voice (average of scanned checks)</th>
+                <td>{verdict.breakdown.voice ?? "—"}</td>
+              </tr>
+              <tr className="sub">
+                <th scope="row">Answers (content review)</th>
+                <td>{verdict.breakdown.content ?? "—"}</td>
+              </tr>
+              <tr className="total">
+                <th scope="row">Final: 60% voice + 40% answers</th>
+                <td>{verdict.score}</td>
+              </tr>
+            </tbody>
+          </table>
           {verdict.audio && (
             <button
               className="btn ghost"
@@ -683,7 +690,7 @@ export function NotARobot() {
           >
             File an appeal (take it again)
           </button>
-          <p className="disclaimer">A comedy game scored by real Speko audio evaluations and an LLM. It is not a real bot detector.</p>
+          <p className="disclaimer">A parody. The humanity score is a fictional entertainment score from Speko audio evaluations and an LLM. It does not detect AI or prove anyone is human.</p>
         </section>
       )}
     </main>
@@ -693,7 +700,6 @@ export function NotARobot() {
 /** Placeholder data for the development-only ?preview= screens. Not real results. */
 function devPreview() {
   const signals = (o: Partial<ClipSignals>): ClipSignals => ({
-    synthetic: 0.03,
     scripted: 0.12,
     hesitation: 0.6,
     complied: 0.9,
@@ -734,6 +740,7 @@ function devPreview() {
     line: "Your laugh had the warmth of a hold message. Forwarding your file to the bot registry.",
     quote: "I had oatmeal and honestly it betrayed me",
     breakdown: { voice: 52, content: 41, laughAuthenticity: 0.19, scripted: 0.31, expressiveness: 0.48, aiSpeak: 62, checksScanned: 4 },
+    perCheck: checks.map((text, i) => ({ n: i + 1, text, score: [49, 49, 61, 54][i], laugh: i === 1 })),
     audio: null,
     shareToken: "preview",
   };
