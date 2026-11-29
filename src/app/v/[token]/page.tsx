@@ -3,18 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Seal } from "@/components/seal";
 import { ShareView } from "@/components/share-view";
-import { verify, type ShareToken } from "@/lib/server/tokens";
+import { loadShare, type SharedResult } from "@/lib/server/share";
 
 type Props = { params: Promise<{ token: string }> };
 
-function load(token: string): ShareToken | null {
-  const s = verify<ShareToken>(decodeURIComponent(token));
-  return s && s.k === "share" ? s : null;
+async function load(token: string): Promise<SharedResult | null> {
+  return loadShare(token);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
-  const s = load(token);
+  const s = await load(token);
   if (!s) return { title: "Case file not found", robots: { index: false } };
   const title = s.passed ? `Verified human: ${s.score}%. Can you pass?` : `Bot suspected: only ${s.score}% human. Can you pass?`;
   const image = `/api/card?t=${encodeURIComponent(decodeURIComponent(token))}`;
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SharePage({ params }: Props) {
   const { token } = await params;
-  const s = load(token);
+  const s = await load(token);
   if (!s) notFound();
   return (
     <main className="page">

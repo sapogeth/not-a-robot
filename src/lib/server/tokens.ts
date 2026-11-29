@@ -59,15 +59,4 @@ export type ScanToken = {
   };
 };
 
-export type ShareToken = {
-  k: "share";
-  gid: string;
-  score: number;
-  passed: boolean;
-  label: string;
-  line: string;
-  quote?: string;
-  at: number;
-};
-
 export const GAME_TTL_MS = 15 * 60 * 1000;

@@ -38,7 +38,7 @@ type Verdict = {
   };
   perCheck: Array<{ n: number; text: string; score: number | null; laugh: boolean }>;
   audio: string | null;
-  shareToken: string;
+  shareId: string;
 };
 
 const SCAN_TIMEOUT_MS = 7000;
@@ -395,7 +395,7 @@ export function NotARobot() {
   const scanList = Object.values(scans).sort((a, b) => a.check - b.check);
   const liveHumanity = scanList.length ? Math.round(scanList.reduce((a, s) => a + s.humanity, 0) / scanList.length) : null;
   const lastScan = scanList.length ? scanList.reduce((a, s) => (s.check > a.check ? s : a)) : null;
-  const shareUrl = verdict && typeof window !== "undefined" ? `${window.location.origin}/v/${verdict.shareToken}` : "";
+  const shareUrl = verdict && typeof window !== "undefined" ? `${window.location.origin}/v/${verdict.shareId}` : "";
 
   function shareText(v: Verdict) {
     return v.passed

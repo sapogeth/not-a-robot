@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { PASS_THRESHOLD, classify } from "@/lib/scoring";
 import { clientIp, rateLimit } from "@/lib/server/guard";
+import { saveShare } from "@/lib/server/share";
 import { complete, synthesize } from "@/lib/server/speko";
-import { GAME_TTL_MS, sign, verify, type GameToken, type ScanToken, type ShareToken } from "@/lib/server/tokens";
+import { GAME_TTL_MS, verify, type GameToken, type ScanToken } from "@/lib/server/tokens";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -139,16 +140,7 @@ export async function POST(req: NextRequest) {
     (passed ? judge?.line_pass : judge?.line_fail) ||
     (passed ? "Against my better judgment, you appear to be a person." : "Your answers have been forwarded to the bot registry.");
 
-  const share: ShareToken = {
-    k: "share",
-    gid: game.gid,
-    score,
-    passed,
-    label: verdictClass.label,
-    line,
-    quote: judge?.quote || undefined,
-    at: Date.now(),
-  };
+  const shareId = await saveShare(score, line, judge?.quote || undefined);
 
   const spoken = `${passed ? "Verified human." : "Bot suspected."} Humanity score: ${score} percent. ${line}`;
   let audio: string | null = null;
@@ -186,6 +178,6 @@ export async function POST(req: NextRequest) {
     },
     perCheck,
     audio,
-    shareToken: sign(share),
+    shareId,
   });
 }

@@ -1,14 +1,13 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
-import { verify, type ShareToken } from "@/lib/server/tokens";
+import { loadShare } from "@/lib/server/share";
 
 export const runtime = "nodejs";
 
 // Social card: generic for the homepage, personalised for a shared verdict.
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("t");
-  const share = token ? verify<ShareToken>(token) : null;
-  const valid = share && share.k === "share" ? share : null;
+  const valid = token ? await loadShare(token) : null;
 
   const paper = "#f3eee2";
   const ink = "#1c1a16";
