@@ -725,6 +725,7 @@ export function NotARobot() {
           >
             File an appeal (take it again)
           </button>
+          <p className="disclaimer">Accents, speech differences, shyness and bad microphones all change these numbers. They say nothing about you.</p>
           <p className="disclaimer">A parody. The humanity score is a fictional entertainment score from Speko audio evaluations and an LLM. It does not detect AI or prove anyone is human.</p>
         </section>
       )}

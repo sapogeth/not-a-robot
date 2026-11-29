@@ -37,7 +37,7 @@ share /v/<token>  ───────────────────▶ O
 | Voice Library search (`POST /v1/voices/search`) | `setup-agent.mjs` | Casting a "dry, deadpan bureaucrat" voice by description. |
 | Per-session variables (Liquid) | `api/session`, `agent/officer-prompt.md` | Each interview gets a fresh set of checks that page JS cannot alter. |
 | `maxDurationSeconds`, session `metadata` | `api/session` | Hard cost cap per call; UTM/referral attribution stored on every Speko session. |
-| `backgroundAudio` (office ambience), `idleRePrompts`, `end_call` | agent config | The officer sounds like an office, nudges silent users ("Silence is a very bot-like answer"), and hangs up on his own. |
+| `backgroundAudio` (office ambience), `idleRePrompts` | agent config | The officer sounds like an office and nudges silent users ("Silence is a very bot-like answer"). The always-on `end_call` tool lets him hang up himself. |
 | Post-call `outcomes` + `extractionFields` | agent config | Completed / abandoned / refused, plus `funniest_moment`, without extra code. |
 | Browser SDK `@spekoai/client` (`VoiceConversation`, `reconcileTranscript`, `sendChatMessage`) | `components/not-a-robot.tsx` | WebRTC voice, live captions, and feeding scanner results back into the live call. |
 | **Router audio Evaluations** (`POST /v1/evaluations`, Gemini Decision 1) | `api/scan`, `lib/scoring.ts` | The core mechanic: calibrated probabilities about *how* each answer sounded. About $0.0001 per answer. |
@@ -66,7 +66,8 @@ npm run dev                       # http://localhost:3000
 
 ### Cost controls
 
-- `$0.09/min` cascade voice, so an interview of about 90 seconds costs about $0.14. Evaluations cost about $0.0001 per answer.
+- `$0.09/min` cascade voice. Measured on real interviews (108 to 141 s): **$0.16 to $0.21 each**, so $50 of credit is about 250 interviews. Evaluations cost about $0.0001 per answer.
+- `DAILY_SESSION_CAP` (default 150) closes the Department for the day once reached; counted in Redis if configured, else per instance.
 - Every session has `maxDurationSeconds` (default 150).
 - Per-IP limits on sessions (4/h), scans and verdicts.
 - `VOICE_DISABLED=1` closes the Department instantly.

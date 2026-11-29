@@ -81,6 +81,37 @@ Rules for the opening seconds of the video: the first frame is the checkbox with
 
 ---
 
+## 2b. The twist: an AI takes the same test
+
+The experiment is built and has run (`npm run experiment:ai`, results in `experiments/`). It sends Speko TTS voices through the identical pipeline: same prompts, same 16 kHz WAV format, same scanner questions, same scoring formula.
+
+**Run on Nov 29 (6 voices, same four answers written by an LLM):** all six passed, with final scores of 77 to 80 (voice 80 to 86, answers 72 to 76). The scanner did see differences in the laugh (its "genuine laugh" probability was 12% to 38% for the synthetic laughs), but the formula gives laughs only partial weight, so the AI still passed.
+
+**What this means for the post:** the honest headline is not "the scanner catches AI". It is **"I built a CAPTCHA that tries to catch AI. AI passed it."** That is a real, slightly funny, slightly alarming result, and it is also true to what the page says (it is a parody, not a detector).
+
+**Before using it publicly you need real human results under the same scoring.** The numbers from earlier human runs used an older formula and can't be compared. Do this:
+1. Run 3 to 5 real interviews (you plus friends, with their consent) on the live site.
+2. Pull each person's per-check scores from the logs (`"evt":"scan"` lines include the raw signals) or from the receipt screenshots.
+3. Compare. Only then pick the video line that matches what happened:
+   - AI scored higher than the humans: *"The AI got {x}%. I got {y}%."*
+   - Similar: *"An AI and I got the same score."*
+   - Humans scored higher: *"Real people beat the AI by {n} points."* (also fine)
+
+Never write the reveal before you have the data.
+
+**Video structure with the twist (35 to 45 s):**
+| Time | Beat |
+|---|---|
+| 0 to 3 | Hook: the checkbox plus "I failed a test proving I'm human." |
+| 3 to 12 | Real interrogation: "Laugh for me. A real one." Your laugh, Pruitt's reaction |
+| 12 to 23 | The scanner: the real number appears and Pruitt reads it out |
+| 23 to 33 | **The twist:** the same test, taken by an AI voice (screen recording of the experiment run). Show the real score |
+| 33 to 42 | "Your humanity is under review. Can you pass?" plus the link |
+
+Public caveat to state in the post or first reply: the score is entertainment. Accents, speech differences, shyness and microphones change it, and it says nothing about anyone's humanity.
+
+---
+
 ## 3. Posts
 
 ### X (main post with video)

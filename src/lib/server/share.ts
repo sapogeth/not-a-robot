@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { PASS_THRESHOLD, classify } from "@/lib/scoring";
+import { redis, redisOn } from "@/lib/server/redis";
 import { sign } from "@/lib/server/tokens";
 
 // Share links. Two modes, chosen automatically:
@@ -16,21 +17,6 @@ export type SharedResult = {
   line: string;
   quote?: string;
 };
-
-const redisUrl = () => (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/$/, "");
-const redisToken = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
-const redisOn = () => Boolean(redisUrl() && redisToken());
-
-async function redis(command: string[]): Promise<unknown> {
-  const res = await fetch(redisUrl(), {
-    method: "POST",
-    headers: { Authorization: `Bearer ${redisToken()}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`redis ${res.status}`);
-  return ((await res.json()) as { result: unknown }).result;
-}
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function shortId(len = 7) {

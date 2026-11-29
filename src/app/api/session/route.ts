@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { CHECK_WORDS, drawChecks } from "@/lib/checks";
-import { SESSION_MAX_SECONDS, SESSIONS_PER_IP_PER_HOUR, clientIp, rateLimit, voiceDisabled } from "@/lib/server/guard";
+import { SESSION_MAX_SECONDS, SESSIONS_PER_IP_PER_HOUR, clientIp, rateLimit, takeDailySlot, voiceDisabled } from "@/lib/server/guard";
 import { SpekoError, createCascadeSession } from "@/lib/server/speko";
 import { sign, type GameToken } from "@/lib/server/tokens";
 
@@ -34,6 +34,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: `Too many verification attempts. Try again in ${Math.ceil(limit.retryAfterS / 60)} min.`, code: "RATE_LIMITED" },
       { status: 429 },
+    );
+  }
+
+  const slot = await takeDailySlot();
+  if (!slot.ok) {
+    console.log(JSON.stringify({ evt: "daily_cap_hit", used: slot.used }));
+    return NextResponse.json(
+      { error: "The Department has processed its daily quota of humans. Come back after midnight UTC.", code: "DAILY_CAP" },
+      { status: 503 },
     );
   }
 
