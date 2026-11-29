@@ -6,6 +6,38 @@ Target: **Wed Dec 2, 2026**, X first at about 9:30am ET (14:30 UTC), LinkedIn ab
 
 ---
 
+## 0. Account and first words (do this before anything else)
+
+Organic reach on X and LinkedIn is mostly decided by two things: who is posting, and the first line. Neither can be faked, so both need real prep.
+
+### Account (Nov 29 – Dec 1, about 15 min a day)
+- **Post from your main account**, the one with the most real followers and history. A brand-new account gets very little reach, and a dormant one looks like spam to the algorithm.
+- **Profile must explain you in 3 seconds.** Photo of your face, a one-line bio ("I build voice AI. Go + TypeScript. Currently: making robots prove they're human."), the repo and demo link in the bio, the launch post pinned after it goes out.
+- **Be visibly active for 3 days first.** Each day: 3–5 genuine replies on voice-AI and builder posts (add something specific, not "great post"), one small post of your own (a screenshot of Pruitt's best line, a build note). Reply to `@speko_ai` and `@beknabdik` posts when you really have something to say. This is also how Bek's audience first sees your name.
+- **LinkedIn:** same idea. Comment thoughtfully on 3–5 posts a day from people in voice AI and growth, and make sure your headline and featured section show the project.
+- **Don't** use engagement pods, buy followers, or ask strangers to like. It's against Bek's rules and it backfires.
+- **Tell real people you know** (friends, classmates, colleagues) to try it before you post, so that 5–10 real interviews and shares already exist. Ask them to try it, not to like it.
+
+### First words (the only part most people read)
+X shows about the first 100 characters before "Show more", and a muted video shows its first frame. So the opening line has to work alone, with no context about Speko or AI.
+
+Use a failure or a surprise, written as a human sentence. Rank by how well it stands alone:
+1. **"I failed a test proving I'm human."** (primary: a universal fear, 6 words, a curiosity gap)
+2. "A machine just rated my laugh. It said {laugh_pct}% fake." (use only a real number from your recording)
+3. "Bots beat humans at CAPTCHAs now. So the checkbox interviews you."
+4. "Google asks for traffic lights. Mine asks you to laugh."
+5. Avoid: anything that starts with "I built", "Excited to share", or a Speko product description. Those read as ads.
+
+Rules for the opening seconds of the video: the first frame is the checkbox with text over it; Pruitt's voice starts within 3 seconds (the clip is cut so the connection wait isn't in it); the laugh check is now always first, so the funniest moment lands before second 10.
+
+### Timeline
+- **Sun Nov 29 – Tue Dec 1:** account prep above. Record 3–5 takes on Dec 1. Rotate the Speko key and set the spend limit.
+- **Wed Dec 2, 9:30am ET:** X post, then LinkedIn about 2 hours later (see section 4).
+- **Dec 2, all day:** answer every reply within the first 2 hours. The first hour of replies matters most for reach.
+- **Dec 3:** deadline day. Send Bek the links. Do not wait for this day to post.
+
+---
+
 ## 1. Hooks (first 3 seconds)
 
 | # | Hook (visual + line) | Curiosity | Surprise | Clarity | Emotion | Shareable |
@@ -27,8 +59,8 @@ Target: **Wed Dec 2, 2026**, X first at about 9:30am ET (14:30 UTC), LinkedIn ab
 |---|---|---|---|
 | 0.0–1.0 | Landing page, cursor or finger hits the checkbox | click | **the checkbox now interviews you** |
 | 1.0–3.5 | Spinner, then the interview screen; officer card lights up | *"Department of Human Verification… You clicked 'I'm not a robot.' Bold claim."* | (app captions do the work) |
-| 3.5–9 | Check one + your answer (keep it short and specific) → "Scanning." → first number on the meter | your voice, office ambience, officer | — |
-| 9–19 | **"Check two: Laugh for me. A real one."** You laugh (it will be forced, and that's the point). "Scanning." → officer reads the real laugh number. Meter drops red. Optional 1.2× zoom on the LAUGH chip | officer | **{laugh_pct}% forced** |
+| 12–19 | Check two + your answer (keep it short and specific) → "Scanning." → number on the meter | your voice, office ambience, officer | — |
+| 3.5–12 | **"Check one: Laugh for me. A real one."** You laugh (it will be forced, and that's the point). "Scanning." → officer reads the real laugh number. Meter drops red. Optional 1.2× zoom on the LAUGH chip | officer | **{laugh_pct}% forced** |
 | 19–27 | Fast cuts: check three ("I AM NOT A ROBOT" in the requested emotion), check four (toe-stub noise) | you | — |
 | 27–36 | Processing screen (1 s), then the **stamp thunk**, score, officer reads the verdict note aloud | officer TTS verdict | — |
 | 36–42 | You look at camera, or text: *"I'm a human. Allegedly. Can you pass?"* + URL | — | **{short link}** |

@@ -20,9 +20,10 @@ const CLOSERS = [
 const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items.length)];
 
 export function drawChecks(): string[] {
+  // The laugh goes first: the funniest, most clip-able moment lands in the first ten seconds.
   return [
-    pick(OPENERS),
     "Laugh for me. A real one.",
+    pick(OPENERS),
     `Say the words "I am not a robot" like you are ${pick(EMOTIONS)}.`,
     pick(CLOSERS),
   ];

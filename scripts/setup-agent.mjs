@@ -100,7 +100,7 @@ async function pickVoice() {
 
 const prompt = readFileSync(resolve(root, "agent/officer-prompt.md"), "utf8");
 const firstMessage =
-  "Department of Human Verification, Officer Pruitt. You clicked \"I'm not a robot\". Bold claim. Four checks, no appeals. Check one: {{check_one}}";
+  "Officer Pruitt, Department of Human Verification. You clicked \"I'm not a robot.\" Bold claim. Check one: {{check_one}}";
 
 async function main() {
   const voice = await pickVoice();
