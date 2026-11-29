@@ -50,7 +50,15 @@ function parseJudge(text: string): Judge | null {
   try {
     const j = JSON.parse(candidate) as Partial<Judge>;
     const n = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : d);
-    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    const s = (v: unknown, max: number) =>
+      typeof v === "string"
+        ? v
+            .replace(/https?:\/\/\S+|www\.\S+|\b\S+\.(com|net|org|io|ai|dev|xyz)\b\S*/gi, "")
+            .replace(/[<>]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, max)
+        : "";
     return {
       specificity: n(j.specificity, 50),
       personality: n(j.personality, 50),
@@ -74,7 +82,7 @@ export async function POST(req: NextRequest) {
 
   const game = verify<GameToken>(gameToken);
   if (!game || game.k !== "game" || Date.now() - game.iat > GAME_TTL_MS) {
-    return NextResponse.json({ error: "This verification has expired." }, { status: 401 });
+    return NextResponse.json({ error: "This verification is invalid or has expired. Start a new one." }, { status: 401 });
   }
 
   // Only scans signed for this game count, and only one per check.

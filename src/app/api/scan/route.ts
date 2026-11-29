@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
 
   const game = verify<GameToken>(form.get("gameToken"));
   if (!game || game.k !== "game" || Date.now() - game.iat > GAME_TTL_MS) {
-    return NextResponse.json({ error: "This verification has expired." }, { status: 401 });
+    return NextResponse.json({ error: "This verification is invalid or has expired." }, { status: 401 });
   }
 
   const audio = form.get("audio");

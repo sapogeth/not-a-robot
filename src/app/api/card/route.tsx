@@ -28,13 +28,13 @@ export async function GET(req: NextRequest) {
                 {valid.passed ? "VERIFIED HUMAN" : "BOT SUSPECTED"}
               </div>
               <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-                <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1 }}>{valid.score}%</div>
+                <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1 }}>{`${valid.score}%`}</div>
                 <div style={{ fontSize: 34, color: "#4a463d" }}>human</div>
               </div>
             </div>
-            <div style={{ display: "flex", fontSize: 26, letterSpacing: 2, color: "#4a463d" }}>CLASSIFICATION: {valid.label.toUpperCase()}</div>
+            <div style={{ display: "flex", fontSize: 26, letterSpacing: 2, color: "#4a463d" }}>{`CLASSIFICATION: ${valid.label.toUpperCase()}`}</div>
             <div style={{ display: "flex", fontSize: 34, lineHeight: 1.3, background: "#fffdf7", border: `3px solid ${ink}`, borderRadius: 12, padding: "18px 24px" }}>
-              &ldquo;{valid.line}&rdquo;
+              {`“${valid.line}”`}
             </div>
           </div>
         ) : (
