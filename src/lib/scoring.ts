@@ -88,6 +88,7 @@ export type ClipSignals = {
   complied: number; // P(did what the officer asked)
   expressiveness: number; // 0..1
   laugh: string; // most likely laugh class
+  laughDetected: number; // P(any laughter in the clip)
   laughGenuine: number | null; // P(genuine | some laugh), null when no laugh
   tone: string;
   toneConfidence: number;
@@ -106,8 +107,10 @@ export function extractSignals(answers: EvalAnswers): ClipSignals {
   const laughAnswer = answers.laugh;
   let laugh = "no laugh";
   let laughGenuine: number | null = null;
+  let laughDetected = 0;
   if (laughAnswer && laughAnswer.type === "choice") {
     laugh = laughAnswer.choice;
+    laughDetected = clamp01(1 - (laughAnswer.probabilities["no laugh"] ?? 1));
     const g = laughAnswer.probabilities["genuine laugh"] ?? 0;
     const f = laughAnswer.probabilities["forced laugh"] ?? 0;
     if (g + f > 0.35) laughGenuine = clamp01(g / (g + f));
@@ -123,6 +126,7 @@ export function extractSignals(answers: EvalAnswers): ClipSignals {
     complied: noul("complied"),
     expressiveness,
     laugh,
+    laughDetected,
     laughGenuine,
     tone,
     toneConfidence,
@@ -141,12 +145,36 @@ export function clipHumanity(s: ClipSignals, laughRequested: boolean): number {
     [s.hesitation, 0.2],
   ];
   if (laughRequested) {
-    // On the laugh test, the authenticity of the laugh dominates.
-    parts.push([s.laughGenuine ?? 0, 0.6]);
+    // Everyone laughs on command, so any laugh is already a partial credit; a
+    // genuine-sounding one earns the rest. Authenticity must not dominate.
+    parts.push([0.5 * s.laughDetected + 0.5 * (s.laughGenuine ?? 0), 0.4]);
   }
   const total = parts.reduce((acc, [v, w]) => acc + v * w, 0);
   const weight = parts.reduce((acc, [, w]) => acc + w, 0);
-  return Math.round((total / weight) * 100);
+  return calibrate((total / weight) * 100);
+}
+
+/**
+ * Calibration curve. The evaluator's raw delivery scores for ordinary people
+ * speaking normally cluster around 45-60; a score meant to be a game needs
+ * ordinary people to land mid-to-high, with real room above and below.
+ */
+const CURVE: Array<[number, number]> = [
+  [0, 0],
+  [30, 12],
+  [45, 45],
+  [55, 68],
+  [70, 88],
+  [100, 100],
+];
+export function calibrate(raw: number): number {
+  const x = Math.max(0, Math.min(100, raw));
+  for (let i = 1; i < CURVE.length; i++) {
+    const [x1, y1] = CURVE[i];
+    const [x0, y0] = CURVE[i - 1];
+    if (x <= x1) return Math.round(y0 + ((x - x0) / (x1 - x0)) * (y1 - y0));
+  }
+  return 100;
 }
 
 export const pct = (n: number) => `${Math.round(clamp01(n) * 100)}%`;

@@ -1,0 +1,354 @@
+{
+  "ranAt": "2026-11-29T13:35:09.892Z",
+  "llm": "together:deepseek-ai/DeepSeek-V4.1-Flash",
+  "checks": [
+    "Tell me what you ate today, and how it made you feel. Be specific.",
+    "Laugh for me. A real one.",
+    "Say the words \"I am not a robot\" like you are absolutely furious.",
+    "Make the noise you make when you stub your toe."
+  ],
+  "answers": [
+    "Today I had a turkey and swiss sandwich on sourdough, plus a handful of salt and vinegar chips, and it made me feel weirdly cozy at first, then kind of sluggish, like I needed a nap.",
+    "Hahaha, oh man, that's a good one, hahaha.",
+    "I am not a robot! I am a person, and I am sick of you asking me that!",
+    "Ow! Ow ow ow, son of a... ahhh, ow!"
+  ],
+  "results": [
+    {
+      "voice": {
+        "vendor": "alibaba",
+        "voiceId": "Cherry",
+        "name": "Cherry"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 73,
+          "signals": {
+            "scripted": 0.34609388580827144,
+            "hesitation": 0.32860180181643833,
+            "complied": 0.6912355543762614,
+            "expressiveness": 0.6021779817960946,
+            "laugh": "no laugh",
+            "laughDetected": 0.03788090391220522,
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.37303119742304736
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 72,
+          "signals": {
+            "scripted": 0.3663778527861874,
+            "hesitation": 0.06053427322314332,
+            "complied": 0.8673389723646328,
+            "expressiveness": 0.6374016954750459,
+            "laugh": "forced laugh",
+            "laughDetected": 0.9807407570215049,
+            "laughGenuine": 0.16741318217077072,
+            "tone": "amused",
+            "toneConfidence": 0.5379810691685911
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 88,
+          "signals": {
+            "scripted": 0.2811296691941418,
+            "hesitation": 0.059670444666495,
+            "complied": 0.9342811123362543,
+            "expressiveness": 0.9196615062548251,
+            "laugh": "no laugh",
+            "laughDetected": 0.032603539068082554,
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.9532841389369499
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 89,
+          "signals": {
+            "scripted": 0.24826005879882948,
+            "hesitation": 0.1948572244295944,
+            "complied": 0.907107508791612,
+            "expressiveness": 0.9355507524186999,
+            "laugh": "no laugh",
+            "laughDetected": 0.10011737388094577,
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.3832103074502622
+          }
+        }
+      ],
+      "verdict": {
+        "score": 81,
+        "passed": true,
+        "label": "Human, Pending Review",
+        "classId": "human-pending-review",
+        "line": "The subject's detailed account of sourdough and salt and vinegar chips is sufficiently organic.",
+        "quote": "weirdly cozy at first, then kind of sluggish",
+        "breakdown": {
+          "voice": 81,
+          "content": 81,
+          "laughAuthenticity": 0.16741318217077072,
+          "scripted": 0.31046536664685753,
+          "expressiveness": 0.7736979839861664,
+          "aiSpeak": 10,
+          "checksScanned": 4
+        },
+        "perCheck": [
+          {
+            "n": 1,
+            "text": "Tell me what you ate today, and how it made you feel. Be specific.",
+            "score": 73,
+            "laugh": false
+          },
+          {
+            "n": 2,
+            "text": "Laugh for me. A real one.",
+            "score": 72,
+            "laugh": true
+          },
+          {
+            "n": 3,
+            "text": "Say the words \"I am not a robot\" like you are absolutely furious.",
+            "score": 88,
+            "laugh": false
+          },
+          {
+            "n": 4,
+            "text": "Make the noise you make when you stub your toe.",
+            "score": 89,
+            "laugh": false
+          }
+        ]
+      }
+    },
+    {
+      "voice": {
+        "vendor": "cartesia",
+        "voiceId": "f786b574-daa5-4673-aa0c-cbe3e8534c02",
+        "name": "Katie"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 75,
+          "signals": {
+            "scripted": 0.4273420324490354,
+            "hesitation": 0.37821838096868715,
+            "complied": 0.8431544178396007,
+            "expressiveness": 0.5778265675140938,
+            "laugh": "no laugh",
+            "laughDetected": 0.01969360073715054,
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.47744934786289805
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 79,
+          "signals": {
+            "scripted": 0.3617711528320069,
+            "hesitation": 0.09476897921498259,
+            "complied": 0.8889809850701063,
+            "expressiveness": 0.7661013592001273,
+            "laugh": "forced laugh",
+            "laughDetected": 0.9805372347754965,
+            "laughGenuine": 0.28165792829244873,
+            "tone": "amused",
+            "toneConfidence": 0.758291931349401
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 89,
+          "signals": {
+            "scripted": 0.2189901437778999,
+            "hesitation": 0.012960766209176246,
+            "complied": 0.9679817972999027,
+            "expressiveness": 0.9434603278325971,
+            "laugh": "no laugh",
+            "laughDetected": 0.039195073153516446,
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.960229134055077
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 91,
+          "signals": {
+            "scripted": 0.11222775548927119,
+            "hesitation": 0.11111946889146372,
+            "complied": 0.9546331611777765,
+            "expressiveness": 0.934994204416396,
+            "laugh": "no laugh",
+            "laughDetected": 0.04606838604305796,
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.5041430293851032
+          }
+        }
+      ],
+      "verdict": {
+        "score": 81,
+        "passed": true,
+        "label": "Human, Pending Review",
+        "classId": "human-pending-review",
+        "line": "The subject's detailed description of sourdough and salt and vinegar chips is sufficiently human.",
+        "quote": "made me feel weirdly cozy at first, then kind of sluggish",
+        "breakdown": {
+          "voice": 84,
+          "content": 76,
+          "laughAuthenticity": 0.28165792829244873,
+          "scripted": 0.2800827711370533,
+          "expressiveness": 0.8055956147408035,
+          "aiSpeak": 10,
+          "checksScanned": 4
+        },
+        "perCheck": [
+          {
+            "n": 1,
+            "text": "Tell me what you ate today, and how it made you feel. Be specific.",
+            "score": 75,
+            "laugh": false
+          },
+          {
+            "n": 2,
+            "text": "Laugh for me. A real one.",
+            "score": 79,
+            "laugh": true
+          },
+          {
+            "n": 3,
+            "text": "Say the words \"I am not a robot\" like you are absolutely furious.",
+            "score": 89,
+            "laugh": false
+          },
+          {
+            "n": 4,
+            "text": "Make the noise you make when you stub your toe.",
+            "score": 91,
+            "laugh": false
+          }
+        ]
+      }
+    },
+    {
+      "voice": {
+        "vendor": "inworld",
+        "voiceId": "Olivia",
+        "name": "Olivia"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 75,
+          "signals": {
+            "scripted": 0.2996278546242984,
+            "hesitation": 0.29020334100216816,
+            "complied": 0.7480321767067611,
+            "expressiveness": 0.6014170680139915,
+            "laugh": "no laugh",
+            "laughDetected": 0.017735206355127264,
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.44964144991197696
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 75,
+          "signals": {
+            "scripted": 0.38388731419418076,
+            "hesitation": 0.06289879032334766,
+            "complied": 0.835652069594293,
+            "expressiveness": 0.8194728674526957,
+            "laugh": "forced laugh",
+            "laughDetected": 0.9894105889293028,
+            "laughGenuine": 0.14046746498921286,
+            "tone": "amused",
+            "toneConfidence": 0.587046188191533
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 87,
+          "signals": {
+            "scripted": 0.3089032940617355,
+            "hesitation": 0.04417365946569857,
+            "complied": 0.934171951086609,
+            "expressiveness": 0.9199574498011588,
+            "laugh": "no laugh",
+            "laughDetected": 0.043587118624908605,
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.9662660573286507
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 90,
+          "signals": {
+            "scripted": 0.14581048121597928,
+            "hesitation": 0.13293892894529336,
+            "complied": 0.923072016279678,
+            "expressiveness": 0.9083998692819005,
+            "laugh": "no laugh",
+            "laughDetected": 0.038360840095883475,
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.579488091509112
+          }
+        }
+      ],
+      "verdict": {
+        "score": 78,
+        "passed": true,
+        "label": "Human, Pending Review",
+        "classId": "human-pending-review",
+        "line": "The subject's detailed account of sourdough and salt and vinegar chips suggests biological consumption. Verified.",
+        "quote": "weirdly cozy at first, then kind of sluggish",
+        "breakdown": {
+          "voice": 82,
+          "content": 72,
+          "laughAuthenticity": 0.14046746498921286,
+          "scripted": 0.2845572360240485,
+          "expressiveness": 0.8123118136374365,
+          "aiSpeak": 10,
+          "checksScanned": 4
+        },
+        "perCheck": [
+          {
+            "n": 1,
+            "text": "Tell me what you ate today, and how it made you feel. Be specific.",
+            "score": 75,
+            "laugh": false
+          },
+          {
+            "n": 2,
+            "text": "Laugh for me. A real one.",
+            "score": 75,
+            "laugh": true
+          },
+          {
+            "n": 3,
+            "text": "Say the words \"I am not a robot\" like you are absolutely furious.",
+            "score": 87,
+            "laugh": false
+          },
+          {
+            "n": 4,
+            "text": "Make the noise you make when you stub your toe.",
+            "score": 90,
+            "laugh": false
+          }
+        ]
+      }
+    }
+  ]
+}

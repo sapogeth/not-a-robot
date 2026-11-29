@@ -705,6 +705,7 @@ function devPreview() {
     complied: 0.9,
     expressiveness: 0.55,
     laugh: "no laugh",
+    laughDetected: 0,
     laughGenuine: null,
     tone: "amused",
     toneConfidence: 0.6,
@@ -721,7 +722,7 @@ function devPreview() {
     1: {
       check: 1,
       humanity: 38,
-      signals: signals({ laugh: "forced laugh", laughGenuine: 0.19, tone: "nervous", scripted: 0.41 }),
+      signals: signals({ laugh: "forced laugh", laughDetected: 0.9, laughGenuine: 0.19, tone: "nervous", scripted: 0.41 }),
       report: "",
       laughRequested: true,
       scanToken: "",

@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
         tone: signals.tone,
       },
     };
-    console.log(JSON.stringify({ evt: "scan", gid: game.gid, check, humanity, laugh: laughRequested, ms: result.latencyMs, bytes: audio.size }));
+    console.log(JSON.stringify({ evt: "scan", gid: game.gid, check, humanity, laugh: laughRequested, ms: result.latencyMs, bytes: audio.size, sig: { scr: +signals.scripted.toFixed(2), exp: +signals.expressiveness.toFixed(2), comp: +signals.complied.toFixed(2), hes: +signals.hesitation.toFixed(2), ld: +signals.laughDetected.toFixed(2), lg: signals.laughGenuine === null ? null : +signals.laughGenuine.toFixed(2), tone: signals.tone } }));
     return NextResponse.json({ check, humanity, signals, report, laughRequested, scanToken: sign(token), latencyMs: result.latencyMs });
   } catch (err) {
     const status = err instanceof SpekoError ? err.status : 502;

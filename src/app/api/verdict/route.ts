@@ -19,7 +19,7 @@ const bodySchema = z.object({
 const JUDGE_SYSTEM = `You grade one transcript from a comedy voice game called "I'm Not a Robot".
 An officer from the "Department of Human Verification" gave a subject four checks. You judge only the CONTENT of the subject's answers. Their voice was scored separately.
 
-Score each from 0 to 100:
+Score each from 0 to 100. Calibrate generously: 50 is a normal, ordinary human answer; 75+ is vivid or funny; go below 25 only for empty, one-word, refused or obviously generic text.
 - specificity: concrete, personal, oddly specific details (high) vs vague, generic statements (low).
 - personality: humor, opinions, weirdness, spontaneity, a distinct point of view (high) vs bland (low).
 - ai_speak: how much the answers sound like a chatbot or a corporate LinkedIn post: hedging, "as an AI", balanced both-sides takes, buzzwords, over-polished phrasing (high = very bot-like).
@@ -122,8 +122,7 @@ export async function POST(req: NextRequest) {
   if (scanList.length) {
     const weighted = scanList.reduce(
       (acc, s) => {
-        const w = s.laugh ? 1.5 : 1;
-        return { sum: acc.sum + s.humanity * w, w: acc.w + w };
+        return { sum: acc.sum + s.humanity, w: acc.w + 1 };
       },
       { sum: 0, w: 0 },
     );
