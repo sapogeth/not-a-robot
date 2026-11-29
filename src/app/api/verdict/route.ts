@@ -42,10 +42,13 @@ type Judge = {
 };
 
 function parseJudge(text: string): Judge | null {
-  const match = /\{[\s\S]*\}/.exec(text);
-  if (!match) return null;
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  const end = text.lastIndexOf("}");
+  // Repair a reply that was cut off before its closing brace.
+  const candidate = end > start ? text.slice(start, end + 1) : `${text.slice(start).replace(/,\s*$/, "")}}`;
   try {
-    const j = JSON.parse(match[0]) as Partial<Judge>;
+    const j = JSON.parse(candidate) as Partial<Judge>;
     const n = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : d);
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
     return {
@@ -95,9 +98,10 @@ export async function POST(req: NextRequest) {
   let judge: Judge | null = null;
   let llm: { provider?: string; model?: string } = {};
   try {
-    const out = await complete({ system: JUDGE_SYSTEM, user: transcriptText, maxTokens: 450, temperature: 0.6 });
+    const out = await complete({ system: JUDGE_SYSTEM, user: transcriptText, maxTokens: 1200, temperature: 0.6 });
     judge = parseJudge(out.text);
     llm = { provider: out.provider, model: out.model };
+    if (!judge) console.error(JSON.stringify({ evt: "judge_unparsed", gid: game.gid, llm, head: out.text.slice(0, 400) }));
   } catch (err) {
     console.error(JSON.stringify({ evt: "judge_error", gid: game.gid, message: (err as Error).message }));
   }

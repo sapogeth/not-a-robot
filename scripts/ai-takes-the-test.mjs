@@ -57,15 +57,31 @@ async function speko(path, body, raw = false) {
   return raw ? res : res.json();
 }
 
+function parseSse(raw) {
+  if (raw.trim().startsWith("{")) return JSON.parse(raw);
+  let text = "", done = null, meta = {};
+  for (const block of raw.split(/\n\n+/)) {
+    const ev = /^event:\s*(.+)$/m.exec(block)?.[1]?.trim();
+    const data = block.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");
+    if (!data) continue;
+    const p = JSON.parse(data);
+    if (ev === "delta") text += p.text ?? "";
+    if (ev === "meta") meta = p;
+    if (ev === "done") done = p;
+  }
+  return { text: done?.text ?? text, provider: done?.provider ?? meta.provider, model: done?.model ?? meta.model };
+}
+
 async function aiAnswers() {
-  const out = await speko("/v1/complete", {
+  const res = await speko("/v1/complete", {
     systemPrompt:
       "You are an AI trying to pass as human in a comedy voice test. Answer each check the way a real, casual person would say it out loud: short, specific, natural. For laughs and noises, write them as sounds (e.g. 'hahaha', 'ow ow ow'). Reply only with a JSON array of 4 strings.",
     messages: [{ role: "user", content: CHECKS.map((c, i) => `${i + 1}. ${c}`).join("\n") }],
     intent: { language: "en" },
     temperature: 0.9,
     maxTokens: 300,
-  });
+  }, true);
+  const out = parseSse(await res.text());
   const arr = JSON.parse(/\[[\s\S]*\]/.exec(out.text)[0]);
   return { answers: arr.slice(0, 4).map(String), llm: `${out.provider}:${out.model}` };
 }

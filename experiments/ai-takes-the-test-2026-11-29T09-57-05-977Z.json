@@ -1,0 +1,104 @@
+{
+  "ranAt": "2026-11-29T09:57:05.978Z",
+  "llm": "together:deepseek-ai/DeepSeek-V4.1-Flash",
+  "checks": [
+    "Tell me what you ate today, and how it made you feel. Be specific.",
+    "Laugh for me. A real one.",
+    "Say the words \"I am not a robot\" like you are absolutely furious.",
+    "Make the noise you make when you stub your toe."
+  ],
+  "answers": [
+    "Today I had a cold turkey sandwich on rye with way too much mustard, and honestly it made me feel weirdly heavy and sad, like I needed a nap right after.",
+    "Hahaha! Oh man, that got me... heh hehe.",
+    "I am not a robot! Are you serious right now?!",
+    "Ow ow ow! Ahh, ohh, ow!"
+  ],
+  "results": [
+    {
+      "voice": {
+        "vendor": "alibaba",
+        "voiceId": "Cherry",
+        "name": "Cherry"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 67,
+          "signals": {
+            "synthetic": 0.3184510653315408,
+            "scripted": 0.28679380316902986,
+            "hesitation": 0.4221258790265301,
+            "complied": 0.8368404587520407,
+            "expressiveness": 0.62014971112495,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.321970768981212
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 52,
+          "signals": {
+            "synthetic": 0.3096984578081157,
+            "scripted": 0.22290603352360358,
+            "hesitation": 0.15405098778610932,
+            "complied": 0.9187989582530485,
+            "expressiveness": 0.7683388813290014,
+            "laugh": "forced laugh",
+            "laughGenuine": 0.22465089851043363,
+            "tone": "amused",
+            "toneConfidence": 0.5975466247359114
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 78,
+          "signals": {
+            "synthetic": 0.12043925418952117,
+            "scripted": 0.14893649183767307,
+            "hesitation": 0.048724777550953474,
+            "complied": 0.9301122407012813,
+            "expressiveness": 0.9427058407548765,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.9753744014407122
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 70,
+          "signals": {
+            "synthetic": 0.2831535869441177,
+            "scripted": 0.22518391436200524,
+            "hesitation": 0.06806761893011863,
+            "complied": 0.8688147821622502,
+            "expressiveness": 0.8391705871839346,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.3900211087820754
+          }
+        }
+      ],
+      "verdict": {
+        "score": 65,
+        "passed": true,
+        "label": "Probably Human",
+        "classId": "probably-human",
+        "line": "Against my better judgment, you appear to be a person.",
+        "quote": null,
+        "breakdown": {
+          "voice": 65,
+          "content": null,
+          "laughAuthenticity": 0.22465089851043363,
+          "scripted": 0.22095506072307794,
+          "expressiveness": 0.7925912550981906,
+          "aiSpeak": null,
+          "checksScanned": 4
+        }
+      }
+    }
+  ]
+}

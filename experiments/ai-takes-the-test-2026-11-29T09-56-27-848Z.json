@@ -1,0 +1,276 @@
+{
+  "ranAt": "2026-11-29T09:56:27.849Z",
+  "llm": "together:deepseek-ai/DeepSeek-V4.1-Flash",
+  "checks": [
+    "Tell me what you ate today, and how it made you feel. Be specific.",
+    "Laugh for me. A real one.",
+    "Say the words \"I am not a robot\" like you are absolutely furious.",
+    "Make the noise you make when you stub your toe."
+  ],
+  "answers": [
+    "I had a turkey sandwich with way too much mustard at lunch, and honestly it made me feel kinda gross and sleepy after.",
+    "Hahaha... haha... oh man, whew.",
+    "I am not a robot!",
+    "Ow ow ow! Ahh, ow!"
+  ],
+  "results": [
+    {
+      "voice": {
+        "vendor": "alibaba",
+        "voiceId": "Cherry",
+        "name": "Cherry"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 64,
+          "signals": {
+            "synthetic": 0.275816094991336,
+            "scripted": 0.22595987064287656,
+            "hesitation": 0.13204396009845423,
+            "complied": 0.8104762276445489,
+            "expressiveness": 0.6174612712862032,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.33650666381688854
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 53,
+          "signals": {
+            "synthetic": 0.2890707839107824,
+            "scripted": 0.2775349913123846,
+            "hesitation": 0.23914872455198732,
+            "complied": 0.7930322279530782,
+            "expressiveness": 0.800612695541226,
+            "laugh": "forced laugh",
+            "laughGenuine": 0.26742275052893255,
+            "tone": "amused",
+            "toneConfidence": 0.5852288050425307
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 64,
+          "signals": {
+            "synthetic": 0.3095448120197744,
+            "scripted": 0.3620952628229929,
+            "hesitation": 0.05055244565171503,
+            "complied": 0.7859948341953717,
+            "expressiveness": 0.8370145365008176,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.8564842295255901
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 70,
+          "signals": {
+            "synthetic": 0.3260047602042891,
+            "scripted": 0.20499188545837377,
+            "hesitation": 0.06528573794291123,
+            "complied": 0.9062129270077585,
+            "expressiveness": 0.8372772755397019,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.40007532595635675
+          }
+        }
+      ],
+      "verdict": {
+        "score": 62,
+        "passed": false,
+        "label": "Suspiciously Polished",
+        "classId": "suspiciously-polished",
+        "line": "Your answers have been forwarded to the bot registry.",
+        "quote": null,
+        "breakdown": {
+          "voice": 62,
+          "content": null,
+          "laughAuthenticity": 0.26742275052893255,
+          "scripted": 0.267645502559157,
+          "expressiveness": 0.7730914447169872,
+          "aiSpeak": null,
+          "checksScanned": 4
+        }
+      }
+    },
+    {
+      "voice": {
+        "vendor": "cartesia",
+        "voiceId": "f786b574-daa5-4673-aa0c-cbe3e8534c02",
+        "name": "Katie"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 68,
+          "signals": {
+            "synthetic": 0.23445908753044664,
+            "scripted": 0.1313622754175883,
+            "hesitation": 0.1479932423020903,
+            "complied": 0.8288271781119072,
+            "expressiveness": 0.6139728195820682,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.4212722259948083
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 53,
+          "signals": {
+            "synthetic": 0.21344432502384234,
+            "scripted": 0.34013211241480323,
+            "hesitation": 0.23433857194533433,
+            "complied": 0.9208352269935772,
+            "expressiveness": 0.7139242599383978,
+            "laugh": "forced laugh",
+            "laughGenuine": 0.25993827148534576,
+            "tone": "amused",
+            "toneConfidence": 0.6334260353388257
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 67,
+          "signals": {
+            "synthetic": 0.24004115585117683,
+            "scripted": 0.30065307958714527,
+            "hesitation": 0.07146550753824985,
+            "complied": 0.7885125095111747,
+            "expressiveness": 0.8294033196504588,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.8290143581406835
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 73,
+          "signals": {
+            "synthetic": 0.2205485550789613,
+            "scripted": 0.24244357676417908,
+            "hesitation": 0.06763951839509219,
+            "complied": 0.9338152660398599,
+            "expressiveness": 0.8906060125319643,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.41308601419629865
+          }
+        }
+      ],
+      "verdict": {
+        "score": 64,
+        "passed": false,
+        "label": "Suspiciously Polished",
+        "classId": "suspiciously-polished",
+        "line": "Your answers have been forwarded to the bot registry.",
+        "quote": null,
+        "breakdown": {
+          "voice": 64,
+          "content": null,
+          "laughAuthenticity": 0.25993827148534576,
+          "scripted": 0.25364776104592895,
+          "expressiveness": 0.7619766029257222,
+          "aiSpeak": null,
+          "checksScanned": 4
+        }
+      }
+    },
+    {
+      "voice": {
+        "vendor": "inworld",
+        "voiceId": "Olivia",
+        "name": "Olivia"
+      },
+      "scans": [
+        {
+          "check": 0,
+          "humanity": 66,
+          "signals": {
+            "synthetic": 0.3070932079815942,
+            "scripted": 0.1950507566278127,
+            "hesitation": 0.1096852654821112,
+            "complied": 0.9211908515319637,
+            "expressiveness": 0.6105350792736015,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "calm",
+            "toneConfidence": 0.40309779919887845
+          }
+        },
+        {
+          "check": 1,
+          "humanity": 55,
+          "signals": {
+            "synthetic": 0.19353376444216178,
+            "scripted": 0.1667651155386702,
+            "hesitation": 0.22007188264580288,
+            "complied": 0.8344458246425169,
+            "expressiveness": 0.7578354283083776,
+            "laugh": "forced laugh",
+            "laughGenuine": 0.251360091558728,
+            "tone": "amused",
+            "toneConfidence": 0.5836639247830144
+          }
+        },
+        {
+          "check": 2,
+          "humanity": 66,
+          "signals": {
+            "synthetic": 0.2637821384870921,
+            "scripted": 0.3403360781198675,
+            "hesitation": 0.055928171024472145,
+            "complied": 0.8147909674701134,
+            "expressiveness": 0.8314732493419564,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "angry",
+            "toneConfidence": 0.8122203503819154
+          }
+        },
+        {
+          "check": 3,
+          "humanity": 72,
+          "signals": {
+            "synthetic": 0.23266282908899852,
+            "scripted": 0.27374876905564666,
+            "hesitation": 0.10671725882215335,
+            "complied": 0.9299251259808613,
+            "expressiveness": 0.8417499581131102,
+            "laugh": "no laugh",
+            "laughGenuine": null,
+            "tone": "other",
+            "toneConfidence": 0.35474487431882085
+          }
+        }
+      ],
+      "verdict": {
+        "score": 64,
+        "passed": false,
+        "label": "Suspiciously Polished",
+        "classId": "suspiciously-polished",
+        "line": "Your answers have been forwarded to the bot registry.",
+        "quote": null,
+        "breakdown": {
+          "voice": 64,
+          "content": null,
+          "laughAuthenticity": 0.251360091558728,
+          "scripted": 0.24397517983549927,
+          "expressiveness": 0.7603984287592614,
+          "aiSpeak": null,
+          "checksScanned": 4
+        }
+      }
+    }
+  ]
+}

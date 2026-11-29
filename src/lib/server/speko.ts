@@ -129,12 +129,50 @@ export async function complete(input: {
       intent: { language: "en", optimizeFor: "latency" },
       temperature: input.temperature ?? 0.7,
       maxTokens: input.maxTokens ?? 400,
+      reasoningEffort: "none",
     }),
     cache: "no-store",
   });
   if (!res.ok) throw await readError(res);
-  const body = (await res.json()) as { text?: string; provider?: string; model?: string };
-  return { text: body.text ?? "", provider: body.provider, model: body.model };
+  return parseCompletion(await res.text());
+}
+
+/**
+ * /v1/complete answers as server-sent events (meta, delta…, done) even though
+ * the one-shot docs show plain JSON. Accept both.
+ */
+export function parseCompletion(raw: string): { text: string; provider?: string; model?: string } {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("{")) {
+    const body = JSON.parse(trimmed) as { text?: string; provider?: string; model?: string };
+    return { text: body.text ?? "", provider: body.provider, model: body.model };
+  }
+  let text = "";
+  let done: { text?: string; provider?: string; model?: string } | null = null;
+  let meta: { provider?: string; model?: string } = {};
+  for (const block of trimmed.split(/\n\n+/)) {
+    const event = /^event:\s*(.+)$/m.exec(block)?.[1]?.trim();
+    const data = block
+      .split("\n")
+      .filter((l) => l.startsWith("data:"))
+      .map((l) => l.slice(5).trim())
+      .join("\n");
+    if (!data) continue;
+    try {
+      const payload = JSON.parse(data);
+      if (event === "delta" && typeof payload.text === "string") text += payload.text;
+      else if (event === "meta") meta = payload;
+      else if (event === "done") done = payload;
+      else if (event === "error") throw new SpekoError(payload.message || "completion failed", 502, payload.code);
+    } catch (e) {
+      if (e instanceof SpekoError) throw e;
+    }
+  }
+  return {
+    text: done?.text ?? text,
+    provider: done?.provider ?? meta.provider,
+    model: done?.model ?? meta.model,
+  };
 }
 
 /** Routed TTS in the officer's own voice. Returns browser-playable audio. */

@@ -131,9 +131,9 @@ async function main() {
       hangupOnExhausted: true,
     },
     outcomes: [
-      { name: "completed", description: "The subject reached and answered all four checks." },
-      { name: "abandoned", description: "The subject left or hung up before finishing the four checks." },
-      { name: "refused", description: "The subject refused to take part or only trolled." },
+      { name: "all_checks_done", description: "The subject reached and answered all four checks." },
+      { name: "left_early", description: "The subject left or hung up before finishing the four checks." },
+      { name: "refused_test", description: "The subject refused to take part or only trolled." },
     ],
     extractionFields: [
       { name: "checks_answered", type: "number", description: "How many of the four checks the subject actually attempted." },
