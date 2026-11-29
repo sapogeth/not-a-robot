@@ -1,0 +1,35 @@
+{
+  "name": "not-a-robot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "setup:agent": "node scripts/setup-agent.mjs",
+    "experiment:ai": "node scripts/ai-takes-the-test.mjs",
+    "report": "node scripts/report.mjs"
+  },
+  "dependencies": {
+    "@spekoai/client": "^0.0.17",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "eslint": "^9.19.0",
+    "eslint-config-next": "^15.5.0",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
