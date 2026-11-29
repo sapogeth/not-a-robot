@@ -6,13 +6,14 @@ import { AnswerRecorder } from "@/lib/answer-recorder";
 import { readAttribution, track } from "@/lib/analytics";
 import { isLaughRequest, isWrapUp } from "@/lib/checks";
 import type { ClipSignals } from "@/lib/scoring";
+import { Officer } from "@/components/officer";
 import { Seal } from "@/components/seal";
 
 type Phase = "landing" | "connecting" | "interview" | "processing" | "verdict" | "error";
 
 type Game = { gameToken: string; gid: string; checks: string[]; maxSeconds: number };
 
-type Scan = {
+export type Scan = {
   check: number;
   humanity: number;
   signals: ClipSignals;
@@ -21,7 +22,7 @@ type Scan = {
   scanToken: string;
 };
 
-type Verdict = {
+export type Verdict = {
   score: number;
   passed: boolean;
   label: string;
@@ -94,6 +95,25 @@ export function NotARobot() {
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    // Development-only visual QA of the later screens. Dead code in production builds.
+    if (process.env.NODE_ENV === "development") {
+      const preview = new URLSearchParams(window.location.search).get("preview");
+      if (preview) {
+        void import("@/lib/dev-preview").then(({ devPreview }) => {
+          const demo = devPreview();
+          setChecks(demo.checks);
+          setTurns(demo.turns);
+          setScans(demo.scans);
+          setCurrentCheck(2);
+          setScanning(2);
+          setSecondsLeft(84);
+          setOfficerSpeaking(true);
+          if (preview === "verdict") setVerdict(demo.verdict);
+          setPhase(preview === "verdict" ? "verdict" : preview === "processing" ? "processing" : "interview");
+        });
+        return;
+      }
+    }
     const attr = readAttribution();
     track("page_view", { ref: attr.ref, source: attr.utmSource, medium: attr.utmMedium, campaign: attr.utmCampaign });
     return () => {
@@ -428,7 +448,7 @@ export function NotARobot() {
   const latestYou = lastTurn && lastTurn.source === "user" ? lastTurn.text : "";
 
   return (
-    <main className="page">
+    <main className={`page ${phase === "landing" || phase === "connecting" || phase === "error" ? "wide" : ""}`}>
       <header className="topbar">
         <div className="topbar-brand">
           <Seal size={30} />
@@ -446,52 +466,81 @@ export function NotARobot() {
 
       {(phase === "landing" || phase === "connecting" || phase === "error") && (
         <section className="landing">
-          <p className="kicker">
-            Bots now beat humans at CAPTCHAs.<sup>1</sup>
-          </p>
-          <h1>
-            So the checkbox <br />
-            now <mark>interviews you.</mark>
-          </h1>
-
-          <div className={`captcha ${phase === "connecting" ? "is-connecting" : ""}`}>
-            <button
-              className="captcha-box"
-              onClick={begin}
-              disabled={phase === "connecting"}
-              aria-label="I'm not a robot. Starts a 90-second voice interview."
-            >
-              {phase === "connecting" ? <span className="spinner" aria-hidden /> : <span className="box" aria-hidden />}
-              <span className="captcha-label">I&apos;m not a robot</span>
-            </button>
-            <div className="captcha-side">
-              <Seal size={34} />
-              <span>DHV</span>
-            </div>
-            <p className="fine-print">
-              {phase === "connecting"
-                ? "Connecting you to an officer…"
-                : "Checking this box starts a ~90-second voice interview. Microphone required. Your answers are analyzed by Speko to score the game; this site does not store recordings."}
+          <div className="landing-main">
+            <p className="kicker">
+              Bots now beat humans at CAPTCHAs.<sup>1</sup>
             </p>
+            <h1>
+              So the checkbox <br />
+              now <mark>interviews you.</mark>
+            </h1>
+
+            <div className={`captcha ${phase === "connecting" ? "is-connecting" : ""}`}>
+              <button
+                className="captcha-box"
+                onClick={begin}
+                disabled={phase === "connecting"}
+                aria-label="I'm not a robot. Starts a 90-second voice interview."
+              >
+                {phase === "connecting" ? <span className="spinner" aria-hidden /> : <span className="box" aria-hidden />}
+                <span className="captcha-label">I&apos;m not a robot</span>
+              </button>
+              <div className="captcha-side">
+                <Seal size={38} />
+                <span>DHV</span>
+                <small>Privacy · Terms</small>
+              </div>
+              <p className="fine-print">
+                {phase === "connecting"
+                  ? "Connecting you to an officer…"
+                  : "Checking this box starts a ~90-second voice interview. Microphone required. Your answers are analyzed by Speko to score the game; this site does not store recordings."}
+              </p>
+            </div>
+
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <ol className="how">
+              <li>
+                <b>4 checks.</b> An officer asks you to do very human things. Out loud.
+              </li>
+              <li>
+                <b>Your voice is scanned.</b> Speko&apos;s audio evaluator scores how you sound, not just what you say.
+              </li>
+              <li>
+                <b>You get a humanity score.</b> 65+ passes. No appeals. (There is an appeal button.)
+              </li>
+            </ol>
           </div>
 
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <ol className="how">
-            <li>
-              <b>4 checks.</b> An officer asks you to do very human things. Out loud.
-            </li>
-            <li>
-              <b>Your voice is scanned.</b> Speko&apos;s audio evaluator scores how you sound, not just what you say.
-            </li>
-            <li>
-              <b>You get a humanity score.</b> 65+ passes. No appeals. (There is an appeal button.)
-            </li>
-          </ol>
+          <aside className="form-panel" aria-label="Sample of the verification form">
+            <div className="form-head">
+              <span>FORM DHV-7B</span>
+              <span>VOICE VERIFICATION</span>
+            </div>
+            <div className="form-officer">
+              <Officer size={104} />
+              <div>
+                <div className="form-label">Examiner</div>
+                <div className="form-value">Officer Pruitt</div>
+                <div className="form-note">Trusts no one. Has never smiled on the clock.</div>
+              </div>
+            </div>
+            <div className="form-label">Checks · drawn at random</div>
+            <ul className="form-checks">
+              <li><span className="tick" /> Laugh on command</li>
+              <li><span className="tick" /> Tell a story about your day</li>
+              <li><span className="tick" /> Say a line with feeling</li>
+              <li><span className="tick" /> Make an involuntary noise</li>
+            </ul>
+            <div className="form-foot">
+              <span>Time allowed: 90 sec</span>
+              <span className="form-status">PENDING</span>
+            </div>
+          </aside>
 
           <footer className="foot">
             <span>
@@ -510,7 +559,7 @@ export function NotARobot() {
         <section className="interview">
           <div className="officer">
             <div className={`badge ${officerSpeaking ? "is-speaking" : ""}`}>
-              <Seal size={56} />
+              <Officer size={84} speaking={officerSpeaking} />
             </div>
             <div className="officer-meta">
               <div className="officer-name">Officer Pruitt</div>
@@ -609,14 +658,38 @@ export function NotARobot() {
           </div>
           <div className="class-label">Classification: {verdict.label}</div>
           <blockquote className="note">
-            <span>Officer&apos;s note</span>
-            {verdict.line}
+            <Officer size={56} suspicious={!verdict.passed} />
+            <div>
+              <span>Officer&apos;s note</span>
+              {verdict.line}
+            </div>
           </blockquote>
           {verdict.quote && (
             <p className="quote">
               Most human moment: <q>{verdict.quote}</q>
             </p>
           )}
+          {verdict.audio && (
+            <button
+              className="btn ghost"
+              onClick={() => {
+                const a = audioRef.current ?? new Audio(verdict.audio!);
+                audioRef.current = a;
+                a.currentTime = 0;
+                void a.play();
+                track("verdict_audio_played", { auto: false });
+              }}
+            >
+              ▶ Hear the officer read it
+            </button>
+          )}
+          <div className="share">
+            <button className="btn primary" onClick={() => share("x")}>Share on X</button>
+            <button className="btn primary" onClick={() => share("linkedin")}>Share on LinkedIn</button>
+            <button className="btn ghost" onClick={() => share(typeof navigator !== "undefined" && "share" in navigator ? "native" : "copy")}>
+              {copied ? "Copied" : "Copy link"}
+            </button>
+          </div>
           <table className="receipt">
             <caption>How your score was calculated</caption>
             <tbody>
@@ -642,27 +715,6 @@ export function NotARobot() {
               </tr>
             </tbody>
           </table>
-          {verdict.audio && (
-            <button
-              className="btn ghost"
-              onClick={() => {
-                const a = audioRef.current ?? new Audio(verdict.audio!);
-                audioRef.current = a;
-                a.currentTime = 0;
-                void a.play();
-                track("verdict_audio_played", { auto: false });
-              }}
-            >
-              ▶ Hear the officer read it
-            </button>
-          )}
-          <div className="share">
-            <button className="btn primary" onClick={() => share("x")}>Share on X</button>
-            <button className="btn primary" onClick={() => share("linkedin")}>Share on LinkedIn</button>
-            <button className="btn ghost" onClick={() => share(typeof navigator !== "undefined" && "share" in navigator ? "native" : "copy")}>
-              {copied ? "Copied" : "Copy link"}
-            </button>
-          </div>
           <button
             className="link"
             onClick={() => {
