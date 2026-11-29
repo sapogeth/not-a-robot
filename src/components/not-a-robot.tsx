@@ -416,7 +416,10 @@ export function NotARobot() {
   const scanList = Object.values(scans).sort((a, b) => a.check - b.check);
   const liveHumanity = scanList.length ? Math.round(scanList.reduce((a, s) => a + s.humanity, 0) / scanList.length) : null;
   const lastScan = scanList.length ? scanList.reduce((a, s) => (s.check > a.check ? s : a)) : null;
-  const shareUrl = verdict && typeof window !== "undefined" ? `${window.location.origin}/v/${verdict.shareId}` : "";
+  // No query string: X and LinkedIn pass a referrer, so the source is still known. A short custom
+  // domain can be set with NEXT_PUBLIC_SHARE_BASE_URL to shorten links further.
+  const shareBase = process.env.NEXT_PUBLIC_SHARE_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  const shareUrl = verdict ? `${shareBase.replace(/\/$/, "")}/v/${verdict.shareId}` : "";
 
   function shareText(v: Verdict) {
     return v.passed
@@ -427,7 +430,7 @@ export function NotARobot() {
   function share(channel: "x" | "linkedin" | "copy" | "native") {
     if (!verdict) return;
     track("share_clicked", { channel, passed: verdict.passed, score: verdict.score });
-    const url = `${shareUrl}?s=${channel === "linkedin" ? "li" : channel === "x" ? "x" : channel === "native" ? "n" : "c"}`;
+    const url = shareUrl;
     if (channel === "x") {
       window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText(verdict))}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
     } else if (channel === "linkedin") {

@@ -6,7 +6,7 @@ import { sign } from "@/lib/server/tokens";
 
 // Share links, shortest first:
 //  1. Redis configured: the full result is stored; the link is /v/<7 chars> (about 30 chars total).
-//  2. No Redis: a tiny signed token that carries only the score, /v/74-aB3xK9mQz1 (about 45 chars).
+//  2. No Redis: a tiny signed token that carries only the score, /v/74-aB3xK9m (10 chars).
 //     The personal note then isn't on the page (it still travels in the post text).
 
 export type SharedResult = {
@@ -36,11 +36,11 @@ const macOf = (body: string) =>
     .update(body)
     .digest("base64url")
     .replace(/[-_]/g, "x")
-    .slice(0, 6);
+    .slice(0, 5);
 
-/** "74-" + 4 random chars + 6 mac chars. The nonce makes every link unique for attribution. */
+/** "74-" + 2 random chars + 5 mac chars (10 chars total). The nonce makes links distinct. */
 function scoreToken(score: number): string {
-  const nonce = randomId(4);
+  const nonce = randomId(2);
   return `${score}-${nonce}${macOf(`${score}.${nonce}`)}`;
 }
 
@@ -60,7 +60,7 @@ export async function saveShare(score: number, line: string, quote?: string): Pr
 export async function loadShare(idOrToken: string): Promise<SharedResult | null> {
   const value = decodeURIComponent(idOrToken);
 
-  const t = /^(\d{1,3})-([A-Za-z0-9]{4})([A-Za-z0-9]{6})$/.exec(value);
+  const t = /^(\d{1,3})-([A-Za-z0-9]{2})([A-Za-z0-9]{5})$/.exec(value);
   if (t) {
     const score = Number(t[1]);
     if (score > 100) return null;
