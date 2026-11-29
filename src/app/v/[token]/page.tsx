@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = `/api/card?t=${encodeURIComponent(decodeURIComponent(token))}`;
   return {
     title,
-    description: `Officer's note: "${s.line}" Take the 90-second voice CAPTCHA.`,
-    openGraph: { title, description: `Officer's note: "${s.line}"`, images: [image] },
+    description: s.generic ? "Take the 90-second voice CAPTCHA and see if you pass." : `Officer's note: "${s.line}" Take the 90-second voice CAPTCHA.`,
+    openGraph: { title, description: s.generic ? "A 90-second voice interview with a suspicious officer. Can you pass?" : `Officer's note: "${s.line}"`, images: [image] },
     twitter: { card: "summary_large_image", title, images: [image] },
   };
 }
@@ -51,7 +51,7 @@ export default async function SharePage({ params }: Props) {
             </div>
           </div>
           <div className="cell remarks">
-            <span className="lbl">7. Examiner&apos;s remarks</span>
+            <span className="lbl">7. {s.generic ? "Standard remarks" : "Examiner's remarks"}</span>
             <div className="note">
               <div className="photo sm">
                 <Officer size={64} square suspicious={!s.passed} />

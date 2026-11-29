@@ -13,3 +13,4 @@ experiments/*.wav
 recordings/
 .claude/
 experiments/*.tmp
+resumes/

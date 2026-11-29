@@ -427,7 +427,7 @@ export function NotARobot() {
   function share(channel: "x" | "linkedin" | "copy" | "native") {
     if (!verdict) return;
     track("share_clicked", { channel, passed: verdict.passed, score: verdict.score });
-    const url = `${shareUrl}?utm_source=${channel}&utm_medium=share&ref=${gameRef.current?.gid ?? ""}`;
+    const url = `${shareUrl}?s=${channel === "linkedin" ? "li" : channel === "x" ? "x" : channel === "native" ? "n" : "c"}`;
     if (channel === "x") {
       window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText(verdict))}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
     } else if (channel === "linkedin") {

@@ -24,10 +24,13 @@ export function readAttribution(): Attribution {
       return {};
     }
   })();
+  // Short share param: ?s=x | li | n | c  (X, LinkedIn, native share, copied link)
+  const short = q.get("s");
+  const shortSource = short ? ({ x: "x", li: "linkedin", n: "native", c: "copy" } as Record<string, string>)[short] : undefined;
   const attr: Attribution = {
     ref: q.get("ref") || stored.ref || undefined,
-    utmSource: q.get("utm_source") || stored.utmSource || (document.referrer ? safeHost(document.referrer) : undefined),
-    utmMedium: q.get("utm_medium") || stored.utmMedium || undefined,
+    utmSource: q.get("utm_source") || shortSource || stored.utmSource || (document.referrer ? safeHost(document.referrer) : undefined),
+    utmMedium: q.get("utm_medium") || (shortSource ? "share" : undefined) || stored.utmMedium || undefined,
     utmCampaign: q.get("utm_campaign") || stored.utmCampaign || undefined,
   };
   try {
