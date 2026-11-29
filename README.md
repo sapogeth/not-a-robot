@@ -99,5 +99,4 @@ src/components/not-a-robot.tsx   the game
 src/lib/answer-recorder.ts       per-answer mic clips (AudioWorklet → 16 kHz WAV)
 src/lib/scoring.ts               evaluation questions and the scoring formula
 docs/                            strategy, launch kit, growth report
-archive/                         the earlier Anime Voiceverse scaffold (not built)
 ```

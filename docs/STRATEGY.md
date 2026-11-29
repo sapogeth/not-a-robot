@@ -75,7 +75,7 @@ Weights: Hook / newsworthiness 20%, Organic viral potential 20%, First-3-second 
 - An AI tries to trick you into saying "yes". It has the best participation loop (a survival timer) but the weakest Speko showcase (prompt plus STT) and low originality.
 
 ## Why the others were rejected
-- **Anime Voiceverse:** Using existing anime characters means unlicensed character IP and voice-alike risk in a public post tagged with a company. Character.AI already ships voice calls. The hook only lands with fans, and the video can't use the art. Speko would look like generic persona chat. The scaffold is archived in `archive/`.
+- **Anime Voiceverse:** Using existing anime characters means unlicensed character IP and voice-alike risk in a public post tagged with a company. Character.AI already ships voice calls. The hook only lands with fans, and the video can't use the art. Speko would look like generic persona chat. The early scaffold lives in git history.
 - **Interviewer, Sales simulator, Investor, Public speaking:** Useful but not shareable. Nobody reposts a practice tool on day one.
 - **Grandma, Restaurant, History, Hotline, Debates:** Funny in theory, but the laugh depends on writing quality in a 30-second clip, and none showcases anything Speko-specific.
 - **Your Biggest Hater (phone):** The "AI calls you" moment is strong, but outbound calls to user-entered numbers are an abuse vector (prank calls to third parties) and cost per minute on telephony.
