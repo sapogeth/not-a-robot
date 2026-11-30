@@ -47,7 +47,7 @@ export function devPreview() {
     label: "Customer Service Bot",
     line: "Your laugh had the warmth of a hold message. Forwarding your file to the bot registry.",
     quote: "I had oatmeal and honestly it betrayed me",
-    breakdown: { voice: 52, content: 41, laughAuthenticity: 0.19, scripted: 0.31, expressiveness: 0.48, aiSpeak: 62, checksScanned: 4 },
+    breakdown: { voice: 52, content: 41, laughAuthenticity: 0.19, scripted: 0.31, expressiveness: 0.48, aiSpeak: 62, contentSources: ["gpt-5.4-mini", "gemma-4-31b", "jev-1.13.0"], checksScanned: 4 },
     perCheck: checks.map((text, i) => ({ n: i + 1, text, score: [49, 49, 61, 54][i], laugh: i === 1 })),
     audio: null,
     shareId: "preview",

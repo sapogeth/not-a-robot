@@ -41,11 +41,12 @@ share /v/<token>  ───────────────────▶ O
 | Post-call `outcomes` + `extractionFields` | agent config | Completed / abandoned / refused, plus `funniest_moment`, without extra code. |
 | Browser SDK `@spekoai/client` (`VoiceConversation`, `reconcileTranscript`, `sendChatMessage`) | `components/not-a-robot.tsx` | WebRTC voice, live captions, and feeding scanner results back into the live call. |
 | **Router audio Evaluations** (`POST /v1/evaluations`, Gemini Decision 1) | `api/scan`, `lib/scoring.ts` | The core mechanic: calibrated probabilities about *how* each answer sounded. About $0.0001 per answer. |
-| Routed LLM `/v1/complete` with failover | `api/verdict` | Judges answer content (specificity, personality, chatbot-speak) and writes the officer's note. |
+| Routed LLM `/v1/complete` with failover, one call pinned (`JUDGE_MODEL`, default `openai:gpt-5.4-mini`) and one auto-routed | `api/verdict` | Two LLMs judge answer content (specificity, personality, chatbot-speak) and one writes the officer's note. |
+| **Router text Evaluations** (`POST /v1/evaluations`, TypeSafe Jev) | `api/verdict` | A third, independent reviewer of the transcript. The content score is the mean of all reviewers, so one model's extremes or outage can't decide it. |
 | Routed TTS `/v1/synthesize` | `api/verdict` | The verdict is read aloud in the same officer voice. |
 | Sessions API (`GET /v1/sessions?agent=`) | `scripts/report.mjs` | Real usage metrics for the growth report. |
 
-### Scoring (no model invents the number)
+### Scoring (no single model invents the number)
 
 Each answer is sent to Speko's audio evaluator with seven typed questions (`lib/scoring.ts`). The humanity of one answer is a fixed weighted formula over the returned probabilities: not scripted (26%), expressiveness (28%), did what was asked (26%), natural hesitation (20%). On the laugh check, laugh authenticity adds a dominant 60% weight. The final score is `0.6 × voice + 0.4 × answers`, where *answers* comes from the LLM's 0–100 ratings. 65+ passes.
 

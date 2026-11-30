@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { PASS_THRESHOLD, classify } from "@/lib/scoring";
+import { randomUUID } from "node:crypto";
+import { PASS_THRESHOLD, buildTextQuestions, classify, contentScoreOf, textDims, type ContentDims, type EvalAnswers } from "@/lib/scoring";
 import { clientIp, rateLimit } from "@/lib/server/guard";
 import { saveShare } from "@/lib/server/share";
-import { complete, synthesize } from "@/lib/server/speko";
+import { complete, evaluateText, synthesize } from "@/lib/server/speko";
 import { GAME_TTL_MS, verify, type GameToken, type ScanToken } from "@/lib/server/tokens";
 
 export const runtime = "nodejs";
@@ -104,20 +105,52 @@ export async function POST(req: NextRequest) {
     .join("\n")
     .slice(0, 9000);
 
+  // Three independent reviewers read the transcript in parallel: a pinned LLM, Speko's auto-routed
+  // LLM, and TypeSafe Jev. The content score is the mean of whoever answered, so one model's
+  // extremes (or one outage) can't decide the result.
+  const pinned = process.env.JUDGE_MODEL === undefined ? "openai:gpt-5.4-mini" : process.env.JUDGE_MODEL.trim();
+  const judgeCall = (model?: string) => complete({ system: JUDGE_SYSTEM, user: transcriptText, maxTokens: 1200, temperature: 0.5, model });
+  const [pinnedRes, autoRes, jevRes] = await Promise.allSettled([
+    pinned ? judgeCall(pinned) : Promise.reject(new Error("pinned judge disabled")),
+    judgeCall(),
+    evaluateText({
+      state: { game: "A comedy voice game: an officer interviews a subject. Judge only the subject's answers.", transcript: transcriptText.split("\n") },
+      questions: buildTextQuestions(),
+      idempotencyKey: `${game.gid}-text-${randomUUID()}`,
+    }),
+  ]);
+
+  const dims: Array<{ source: string; d: ContentDims }> = [];
   let judge: Judge | null = null;
   let llm: { provider?: string; model?: string } = {};
-  try {
-    const out = await complete({ system: JUDGE_SYSTEM, user: transcriptText, maxTokens: 1200, temperature: 0.6 });
-    judge = parseJudge(out.text);
-    llm = { provider: out.provider, model: out.model };
-    if (!judge) console.error(JSON.stringify({ evt: "judge_unparsed", gid: game.gid, llm, head: out.text.slice(0, 400) }));
-  } catch (err) {
-    console.error(JSON.stringify({ evt: "judge_error", gid: game.gid, message: (err as Error).message }));
+  for (const r of [pinnedRes, autoRes]) {
+    if (r.status !== "fulfilled") continue;
+    const j = parseJudge(r.value.text);
+    if (!j) {
+      console.error(JSON.stringify({ evt: "judge_unparsed", gid: game.gid, model: r.value.model, head: r.value.text.slice(0, 200) }));
+      continue;
+    }
+    dims.push({ source: r.value.model ?? "llm", d: { specificity: j.specificity, personality: j.personality, ai_speak: j.ai_speak } });
+    if (!judge) {
+      judge = j;
+      llm = { provider: r.value.provider, model: r.value.model };
+    }
   }
-
-  const contentScore = judge
-    ? Math.round(0.45 * judge.specificity + 0.35 * judge.personality + 0.2 * (100 - judge.ai_speak))
+  if (jevRes.status === "fulfilled") {
+    const d = textDims(jevRes.value.answers as EvalAnswers);
+    if (d) dims.push({ source: jevRes.value.model ?? "jev", d });
+  } else {
+    console.error(JSON.stringify({ evt: "jev_error", gid: game.gid, message: (jevRes.reason as Error).message }));
+  }
+  // The same model can answer both LLM calls when Speko auto-routes to the pinned one; count it once.
+  const seen = new Set<string>();
+  const reviewers = dims.filter((x) => (seen.has(x.source) ? false : (seen.add(x.source), true)));
+  const mean = (f: (d: ContentDims) => number) => reviewers.reduce((a, x) => a + f(x.d), 0) / reviewers.length;
+  const avg: ContentDims | null = reviewers.length
+    ? { specificity: mean((d) => d.specificity), personality: mean((d) => d.personality), ai_speak: mean((d) => d.ai_speak) }
     : null;
+  const contentScore = avg ? contentScoreOf(avg) : null;
+  const contentSources = reviewers.map((x) => x.source);
 
   let audioScore: number | null = null;
   if (scanList.length) {
@@ -157,7 +190,7 @@ export async function POST(req: NextRequest) {
     return { n: i + 1, text, score: sc ? sc.humanity : null, laugh: !!sc?.laugh };
   });
   console.log(
-    JSON.stringify({ evt: "verdict", gid: game.gid, sid: game.sid, score, passed, audioScore, contentScore, scans: scanList.length, llm }),
+    JSON.stringify({ evt: "verdict", gid: game.gid, sid: game.sid, score, passed, audioScore, contentScore, scans: scanList.length, llm, reviewers: reviewers.map((x) => ({ m: x.source, ...x.d })) }),
   );
 
   return NextResponse.json({
@@ -173,7 +206,8 @@ export async function POST(req: NextRequest) {
       laughAuthenticity: laughScan?.signals.laughGenuine ?? null,
       scripted: scanList.length ? scanList.reduce((a, s) => a + s.signals.scripted, 0) / scanList.length : null,
       expressiveness: scanList.length ? scanList.reduce((a, s) => a + s.signals.expressiveness, 0) / scanList.length : null,
-      aiSpeak: judge?.ai_speak ?? null,
+      aiSpeak: avg ? Math.round(avg.ai_speak) : null,
+      contentSources,
       checksScanned: scanList.length,
     },
     perCheck,

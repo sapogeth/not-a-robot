@@ -206,3 +206,39 @@ export const PASS_THRESHOLD = 65;
 export function classify(score: number) {
   return VERDICT_CLASSES.find((c) => score >= c.min) ?? VERDICT_CLASSES[VERDICT_CLASSES.length - 1];
 }
+
+/** Questions for the text evaluator (TypeSafe Jev), asked about the transcript. */
+export function buildTextQuestions() {
+  return {
+    specific: {
+      type: "noul",
+      instructions: "Does the subject give concrete, oddly specific personal details rather than vague, generic statements?",
+    },
+    chatbot: {
+      type: "noul",
+      instructions: "Does the subject sound like a chatbot or a corporate LinkedIn post (hedging, buzzwords, over-polished, balanced both-sides takes)?",
+    },
+    funny: {
+      type: "score",
+      instructions: "How much humor, personality and distinct point of view do the subject's answers have?",
+      criteria: ["bland", "mildly amusing", "funny", "very funny"],
+    },
+  } as const;
+}
+
+export type ContentDims = { specificity: number; personality: number; ai_speak: number };
+
+export function textDims(answers: EvalAnswers): ContentDims | null {
+  const sp = answers.specific;
+  const bot = answers.chatbot;
+  const fun = answers.funny;
+  if (!sp || sp.type !== "noul" || !bot || bot.type !== "noul" || !fun || fun.type !== "score") return null;
+  return {
+    specificity: Math.round(clamp01(sp.noul) * 100),
+    ai_speak: Math.round(clamp01(bot.noul) * 100),
+    personality: Math.round(clamp01(fun.score / 3) * 100),
+  };
+}
+
+/** Content score from the three dimensions (same weights for every reviewer). */
+export const contentScoreOf = (d: ContentDims) => Math.round(0.45 * d.specificity + 0.35 * d.personality + 0.2 * (100 - d.ai_speak));

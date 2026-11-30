@@ -36,6 +36,7 @@ export type Verdict = {
     scripted: number | null;
     expressiveness: number | null;
     aiSpeak: number | null;
+    contentSources: string[];
     checksScanned: number;
   };
   perCheck: Array<{ n: number; text: string; score: number | null; laugh: boolean }>;
@@ -796,7 +797,12 @@ export function NotARobot() {
                   <td>{verdict.breakdown.voice ?? "—"}</td>
                 </tr>
                 <tr className="sub">
-                  <th scope="row">Answers (content review)</th>
+                  <th scope="row">
+                    Answers (content review)
+                    {verdict.breakdown.contentSources.length > 0 && (
+                      <span className="reviewers">read by {verdict.breakdown.contentSources.map((m) => m.split("/").pop()).join(" · ")}</span>
+                    )}
+                  </th>
                   <td>{verdict.breakdown.content ?? "—"}</td>
                 </tr>
                 <tr className="total">

@@ -119,6 +119,8 @@ export async function complete(input: {
   user: string;
   maxTokens?: number;
   temperature?: number;
+  /** Pin one model, e.g. "openai:gpt-5.4-mini". Omit to let Speko route. */
+  model?: string;
 }): Promise<{ text: string; provider?: string; model?: string }> {
   const res = await fetch(`${API_BASE}/v1/complete`, {
     method: "POST",
@@ -130,6 +132,7 @@ export async function complete(input: {
       temperature: input.temperature ?? 0.7,
       maxTokens: input.maxTokens ?? 400,
       reasoningEffort: "none",
+      ...(input.model ? { constraints: { allowedProviders: { llm: [input.model] } } } : {}),
     }),
     cache: "no-store",
   });
@@ -218,4 +221,26 @@ function pcm16ToWav(pcm: Buffer, sampleRate: number): Buffer {
   header.write("data", 36);
   header.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([header, pcm]);
+}
+
+/** Router text evaluation (TypeSafe Jev): calibrated answers about a transcript. */
+export async function evaluateText(input: {
+  state: unknown;
+  questions: Record<string, unknown>;
+  idempotencyKey: string;
+}): Promise<{ answers: Record<string, unknown>; model?: string; latencyMs: number }> {
+  const started = Date.now();
+  const res = await fetch(`${ROUTER_BASE}/v1/evaluations`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${routerKey()}`, "Idempotency-Key": input.idempotencyKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      routing: { mode: "explicit", provider: "typesafe", model: "jev-1.13.0" },
+      state: input.state,
+      questions: input.questions,
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw await readError(res);
+  const body = (await res.json()) as { answers?: Record<string, unknown>; model?: string };
+  return { answers: body.answers ?? {}, model: body.model, latencyMs: Date.now() - started };
 }
