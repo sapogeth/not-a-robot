@@ -235,7 +235,7 @@ def interview(img, t, scene):
         a = max(0, lt - 0.2); speaking = env_at("react0", a) if a < D["react0"] else 0
         state = "SPEAKING" if a < D["react0"] else "LISTENING"
         caption = OFF["react0"]["text"]; reveal = a / (D["react0"] * 0.75); active = 1
-    idx_show = None if idx is None else lerp(0, idx, ease(lt / 0.9))
+    idx_show = None if idx is None else lerp(0, idx, ease(lt / 0.3))
 
     # ---- row 1: examiner + subject
     box(d, 30, 210, 700, 470); box(d, 700, 210, 1050, 470)
