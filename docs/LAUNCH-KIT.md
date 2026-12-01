@@ -118,7 +118,7 @@ Public caveat to state in the post or first reply: the score is entertainment. A
 
 > Bots beat humans at CAPTCHAs now.
 >
-> So I replaced the checkbox with a 90-second voice interview. It doesn't just hear what you say. It scores how you sound.
+> So I replaced the checkbox with a voice interview of about 2 minutes. It doesn't just hear what you say. It scores how you sound.
 >
 > My laugh came back {laugh_pct}% fake. I got "{label}".
 >
@@ -127,7 +127,7 @@ Public caveat to state in the post or first reply: the score is entertainment. A
 > built on @speko_ai · challenge from @beknabdik
 
 **Reply 1 (link; X down-ranks links in the main post):**
-> Take the test (mic on, 90 sec): {url}?utm_source=x&utm_medium=social&utm_campaign=launch
+> Take the test (mic on, about 2 min): {url}?s=x
 
 **Reply 2 (how it works, for builders):**
 > How it works: a Speko voice agent runs the interview. After each answer, the clip goes to Speko's audio evaluator, which returns calibrated probabilities (scripted? is the laugh real? did you actually sound furious?). The officer gets those numbers mid-call and reads them back. Code: {github_url}
@@ -139,7 +139,7 @@ Public caveat to state in the post or first reply: the score is entertainment. A
 
 > I failed a test proving I'm human.
 >
-> Context: researchers at UC Irvine found bots now solve CAPTCHAs faster and more accurately than people do. So I built the obvious replacement: the "I'm not a robot" checkbox now starts a 90-second voice interview with a very tired government officer.
+> Context: researchers at UC Irvine found bots now solve CAPTCHAs faster and more accurately than people do. So I built the obvious replacement: the "I'm not a robot" checkbox now starts a voice interview of about 2 minutes with a very tired government officer.
 >
 > It's a joke. The tech underneath isn't:
 > → A Speko voice agent runs the interview in real time
@@ -149,7 +149,7 @@ Public caveat to state in the post or first reply: the score is entertainment. A
 >
 > My score: {score}%. Classification: {label}. Officer's note: "{line}"
 >
-> Try it (90 seconds, mic on): {url}?utm_source=linkedin&utm_medium=social&utm_campaign=launch
+> Try it (about 2 minutes, mic on): {url}?s=li
 >
 > Post your score in the comments. I'll read every case file.
 >
@@ -161,7 +161,7 @@ Public caveat to state in the post or first reply: the score is entertainment. A
 
 > Hi Bek,
 >
-> It's live: "I'm Not a Robot", a voice CAPTCHA. The checkbox starts a 90-second voice interview, and Speko's audio evaluator scores *how* you sound after every answer. The officer reads the numbers back mid-call.
+> It's live: "I'm Not a Robot", a voice CAPTCHA. The checkbox starts a voice interview of about 2 minutes, and Speko's audio evaluator scores *how* you sound after every answer. The officer reads the numbers back mid-call.
 >
 > X: {x_url}
 > LinkedIn: {li_url}

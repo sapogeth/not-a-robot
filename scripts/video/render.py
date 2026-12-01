@@ -275,11 +275,12 @@ def interview(img, t, scene):
         d.line([(mx, ry - 52), (mx, ry)], fill=RED, width=7); d.polygon([(mx - 16, ry - 70), (mx + 16, ry - 70), (mx, ry - 46)], fill=RED)
 
     # ---- findings
-    cells = [("Laugh genuine", pct(None), INK), ("Tone", "—", INK), ("Scripted", "—", INK), ("Expressive", "—", INK)]
+    cells = [("Laugh forced", "—", INK), ("Tone", "—", INK), ("Scripted", "—", INK), ("Expressive", "—", INK)]
     if find is not None:
         sg = SIG[find]; lg = sg.get("laughGenuine")
-        cells = [("Laugh genuine" if lg is not None else "Did what was asked", pct(lg if lg is not None else sg["complied"]),
-                  RED if (lg is not None and lg < 0.5) else GREEN),
+        # same wording and same number as the officer says ("eighty-three percent forced")
+        cells = [("Laugh forced" if lg is not None else "Did what was asked", pct((1 - lg) if lg is not None else sg["complied"]),
+                  RED if (lg is not None and (1 - lg) > 0.5) else GREEN),
                  ("Tone", str(sg["tone"]).upper(), INK), ("Scripted", pct(sg["scripted"]), INK), ("Expressive", pct(sg["expressiveness"]), INK)]
     for i, (lab, val, c) in enumerate(cells):
         x0 = 30 + (i % 2) * 510; y0 = 1200 + (i // 2) * 120
@@ -299,6 +300,7 @@ def interview(img, t, scene):
     # ---- honesty footer
     text(d, (40, 1800), "REPLAY OF A REAL TEST RUN · SCORES FROM SPEKO AUDIO EVALUATION", CONDSB(30), INK3)
     text(d, (40, 1840), "AN AI VOICE TAKING THE TEST · CHECKS 2, 3 AND 4 CUT FOR TIME", CONDSB(30), INK3)
+    text(d, (40, 1880), "INDEX = AVERAGE SCORE OF THE CHECKS SCANNED SO FAR", CONDSB(26), INK3)
     text(d, (W - 40, 1880), "COPY 1 — SUBJECT", CONDSB(26), BLUE, "ra")
 
 def hook(img, t):
@@ -378,7 +380,7 @@ def cta(img, t):
     text(d, (540, 1255), "NOT-A-ROBOT-THREE.VERCEL.APP", TYPEB(46), INK, "mm")
     d.rectangle([40, 1380, 76, 1416], outline=INK, width=4, fill=WHITE)
     draw_stroke(img, x_pts(58, 1398, 16), ease((lt - 0.7) / 0.3), width=6); d = ImageDraw.Draw(img)
-    text(d, (100, 1384), "90 SECONDS · 4 CHECKS · MIC ON", CONDSB(40), INK2)
+    text(d, (100, 1384), "ABOUT 2 MINUTES · 4 CHECKS · MIC ON", CONDSB(40), INK2)
     text(d, (60, 1520), "BUILT ON SPEKO", COND(90), BLUE)
     for i, ln in enumerate(["A PARODY. THE SCORE IS ENTERTAINMENT AND CAN'T", "TELL HUMANS FROM AI. 6 OF 6 AI VOICES PASSING SAYS", "MORE ABOUT THE SCORING THAN ABOUT THE VOICES."]):
         text(d, (60, 1650 + i * 40), ln, CONDSB(30), INK3)

@@ -89,7 +89,7 @@ Same rules, slightly longer, still plain.
 
 Only to people who would actually enjoy it, one at a time, written for them:
 
-> hey {name}, made a silly thing, a voice captcha that interviews you and scores your laugh. 90 seconds, mic on. tell me your score? {url}?utm_source=dm&ref={name}
+> hey {name}, made a silly thing, a voice captcha that interviews you and scores your laugh. about 2 minutes, mic on. tell me your score? {url}
 
 Ten messages like this to real friends is fine. A hundred is spam. Don't ask for likes or reposts.
 

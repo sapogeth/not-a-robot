@@ -425,7 +425,7 @@ export function NotARobot() {
   function shareText(v: Verdict) {
     return v.passed
       ? `I passed the voice CAPTCHA. ${v.score}% human. Officer's note: "${v.line}" Can you pass?`
-      : `An AI interviewed me for 90 seconds and decided I'm probably a bot (${v.score}% human). Officer's note: "${v.line}" Can you pass?`;
+      : `An AI interviewed me for about 2 minutes and decided I'm probably a bot (${v.score}% human). Officer's note: "${v.line}" Can you pass?`;
   }
 
   function share(channel: "x" | "linkedin" | "copy" | "native") {
@@ -501,7 +501,7 @@ export function NotARobot() {
                       className="captcha-box"
                       onClick={begin}
                       disabled={phase === "connecting"}
-                      aria-label="I'm not a robot. Starts a 90-second voice interview."
+                      aria-label="I'm not a robot. Starts a voice interview of about 2 minutes."
                     >
                       {phase === "connecting" ? <span className="spinner" aria-hidden /> : <span className="box" aria-hidden />}
                       <span className="captcha-label">I&apos;m not a robot</span>
@@ -515,7 +515,7 @@ export function NotARobot() {
                   <p className="notice">
                     {phase === "connecting"
                       ? "Connecting you to an examiner…"
-                      : "Notice: checking this box begins a ~90-second voice interview. Microphone required. Answers are analyzed by Speko to score the game; this site does not store recordings."}
+                      : "Notice: checking this box begins a voice interview of about 2 minutes. Microphone required. Answers are analyzed by Speko to score the game; this site does not store recordings."}
                   </p>
                 </div>
 
@@ -565,7 +565,7 @@ export function NotARobot() {
                     <li><span className="tick" /> Make an involuntary noise</li>
                   </ul>
                   <div className="req-foot">
-                    <span>Time allowed: 90 sec</span>
+                    <span>Time allowed: about 2 min</span>
                     <span className="pending">PENDING</span>
                   </div>
                 </div>
@@ -644,9 +644,9 @@ export function NotARobot() {
             {lastScan && (
               <div className="row findings" key={lastScan.check}>
                 {lastScan.laughRequested && (
-                  <div className={`cell find ${(lastScan.signals.laughGenuine ?? 0) < 0.5 ? "bad" : "good"}`}>
-                    <span className="lbl">Laugh genuine</span>
-                    <span className="val">{pct(lastScan.signals.laughGenuine)}</span>
+                  <div className={`cell find ${1 - (lastScan.signals.laughGenuine ?? 0) > 0.5 ? "bad" : "good"}`}>
+                    <span className="lbl">Laugh forced</span>
+                    <span className="val">{pct(lastScan.signals.laughGenuine === null ? null : 1 - lastScan.signals.laughGenuine)}</span>
                   </div>
                 )}
                 <div className="cell find">

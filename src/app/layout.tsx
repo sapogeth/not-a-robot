@@ -15,10 +15,10 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "I'm Not a Robot: the voice CAPTCHA",
-  description: "Bots beat humans at CAPTCHAs. So the checkbox now interviews you. 90 seconds, 4 checks, one humanity score.",
+  description: "Bots beat humans at CAPTCHAs. So the checkbox now interviews you. About 2 minutes, 4 checks, one humanity score.",
   openGraph: {
     title: "I'm Not a Robot: the voice CAPTCHA",
-    description: "An AI officer interviews you for 90 seconds and decides if you're human. Can you pass?",
+    description: "An AI officer interviews you for about 2 minutes and decides if you're human. Can you pass?",
     images: ["/api/card"],
   },
   twitter: { card: "summary_large_image", images: ["/api/card"] },

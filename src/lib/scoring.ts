@@ -184,7 +184,7 @@ export function scannerReport(s: ClipSignals, laughRequested: boolean, humanity:
   const bits: string[] = [];
   if (laughRequested || s.laughGenuine !== null) {
     if (s.laughGenuine === null) bits.push("no laughter detected");
-    else bits.push(`laugh authenticity ${pct(s.laughGenuine)} (${pct(1 - s.laughGenuine)} forced)`);
+    else bits.push(`laugh forced ${pct(1 - s.laughGenuine)}`);
   }
   bits.push(`emotional tone: ${s.tone} (${pct(s.toneConfidence)})`);
   bits.push(`expressiveness ${pct(s.expressiveness)}`);
