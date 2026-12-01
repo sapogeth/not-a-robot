@@ -14,3 +14,5 @@ recordings/
 .claude/
 experiments/*.tmp
 resumes/
+private/
+/video/
